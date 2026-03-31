@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sản Phẩm - LUXURY SHOES</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Poppins:200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" />
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container px-lg-4">
+            <!-- Bên trái: Logo -->
+            <a class="navbar-brand d-flex align-items-center" href="index.html">
+                <img src="img/logo.png" onerror="this.onerror=null; this.src='img/logo.jpg'" alt="Logo">
+                <span class="text-gold-luxury">LUXURY SHOES</span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Ở giữa: Menu -->
+            <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
+                <ul class="navbar-nav align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Trang Chủ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="products.html">Sản Phẩm</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html#intro">Giới Thiệu</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#footer">Liên Hệ</a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Bên phải: Tìm kiếm, Giỏ hàng, Tài khoản -->
+            <div class="d-flex align-items-center d-none d-lg-flex">
+                <!-- Search Form Small -->
+                 <form action="products.html" method="GET" class="me-3 position-relative">
+                    <input type="text" name="search" placeholder="Tìm kiếm..." style="background: transparent; border: none; border-bottom: 1px solid #fff; color: #fff; width: 150px; outline: none; padding: 5px;">
+                    <button type="submit" style="background: none; border: none; position: absolute; right: 0; top: 5px; color: #fff;"><i class="fas fa-search"></i></button>
+                </form>
+
+                <a href="cart.html" class="nav-icon-btn position-relative me-3">
+                    <i class="fas fa-shopping-cart fa-lg"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;" id="cart-count">0</span>
+                </a>
+
+                <div class="dropdown">
+                    <a href="#" class="nav-icon-btn dropdown-toggle" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-user fa-lg"></i>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown" id="user-menu-links">
+                        <!-- Content handled by JS -->
+                        <li><a class="dropdown-item" href="login.html">Đăng Nhập</a></li>
+                        <li><a class="dropdown-item" href="register.html">Đăng Ký</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Products Grid -->
+    <div class="container py-5 flex-grow-1 mt-4">
+        <!-- 2. TIÊU ĐỀ TRANG -->
+        <div class="text-center mb-5 page-title-section">
+            <h1 class="display-5 fw-bold" id="page-title">TẤT CẢ SẢN PHẨM</h1>
+            <div class="title-underline"></div>
+        </div>
+
+        <div class="row">
+            <!-- 3. KHU VỰC LỌC (BÊN TRÁI ~25%) -->
+            <div class="col-lg-3 col-md-4 mb-5">
+                <div class="shop-sidebar">
+                    <div class="mb-4">
+                        <h5 class="filter-title">TÌM KIẾM</h5>
+                        <div class="input-group">
+                            <input type="text" id="search-input" class="form-control luxury-input" placeholder="Tìm kiếm...">
+                            <span class="input-group-text bg-white border-start-0"><i class="fas fa-search text-muted"></i></span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5 class="filter-title">DANH MỤC</h5>
+                        <ul class="list-unstyled category-list">
+                            <li><a href="products.html" class="active">Tất cả</a></li>
+                            <li><a href="products.html?gender=nam">Giày Nam</a></li>
+                            <li><a href="products.html?gender=nu">Giày Nữ</a></li>
+                            <li><a href="products.html?gender=tre-em">Giày Trẻ Em</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5 class="filter-title">THƯƠNG HIỆU</h5>
+                        <select id="brand-filter" class="form-select luxury-select mb-3">
+                            <option value="">Tất cả thương hiệu</option>
+                            <option value="nike">Nike</option>
+                            <option value="adidas">Adidas</option>
+                            <option value="puma">Puma</option>
+                            <option value="converse">Converse</option>
+                            <option value="vans">Vans</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5 class="filter-title">KHOẢNG GIÁ</h5>
+                        <select id="price-filter" class="form-select luxury-select mb-3">
+                            <option value="">Tất cả mức giá</option>
+                            <option value="low">Dưới 1 triệu</option>
+                            <option value="mid">1 - 3 triệu</option>
+                            <option value="high">Trên 3 triệu</option>
+                        </select>
+                    </div>
+
+                    <button id="btn-filter" class="btn btn-luxury w-100">ÁP DỤNG</button>
+                </div>
+            </div>
+
+            <!-- 4. DANH SÁCH SẢN PHẨM (BÊN PHẢI ~75%) -->
+            <div class="col-lg-9 col-md-8">
+                <!-- <h2 class="text-center mb-4" id="page-title">Tất Cả Sản Phẩm</h2> --> <!-- Đã đưa lên đầu -->
+                <div id="products-grid" class="row g-4">
+                    <!-- Products will be rendered here -->
+                </div>
+
+                <!-- 7. PHÂN TRANG -->
+                <nav aria-label="Page navigation" class="mt-5">
+                    <ul class="pagination justify-content-center luxury-pagination">
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" tabindex="-1" aria-disabled="true"><i class="fas fa-chevron-left"></i></a>
+                        </li>
+                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                        <li class="page-item"><a class="page-link" href="#">4</a></li>
+                        <li class="page-item">
+                            <a class="page-link" href="#"><i class="fas fa-chevron-right"></i></a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="modal fade" id="logoutConfirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center p-4">
+                    <h5 class="mb-4">Bạn có muốn đăng xuất?</h5>
+                    <button type="button" class="btn btn-outline-secondary btn-logout-cancel px-4" data-bs-dismiss="modal">Không</button>
+                    <button type="button" class="btn btn-outline-secondary btn-logout-confirm px-4 ms-2" onclick="executeLogout()">Có</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer id="footer">
+        <div class="container">
+            <div class="row">
+                <!-- Cột 1: Logo & Mô tả -->
+                <div class="col-lg-3 col-md-6 mb-4 footer-col">
+                    <h5 class="text-gold-luxury fs-3">LUXURY SHOES</h5>
+                    <p class="small text-white">
+                        Thương hiệu giày chính hãng hàng đầu Việt Nam.<br>
+                        Chất lượng - Uy tín - Tận tâm.
+                    </p>
+                </div>
+
+                <!-- Cột 2: Liên hệ -->
+                <div class="col-lg-3 col-md-6 mb-4 footer-col">
+                    <h5>LIÊN HỆ</h5>
+                    <ul class="list-unstyled small contact-list">
+                        <li><i class="fas fa-map-marker-alt me-2"></i> Hải Phòng</li>
+                        <li><i class="fas fa-phone me-2"></i> 0345662169</li>
+                        <li><i class="fas fa-envelope me-2"></i> kimquang24112005@gmail.com</li>
+                    </ul>
+                </div>
+
+                <!-- Cột 3: Chính sách -->
+                <div class="col-lg-3 col-md-6 mb-4 footer-col">
+                    <h5>CHÍNH SÁCH</h5>
+                    <ul class="list-unstyled small">                        
+                        <li><a href="#">Chính sách đổi trả</a></li>
+                        <li><a href="#">Chính sách bảo hành</a></li>
+                        <li><a href="#">Chính sách bảo mật</a></li>
+                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#sizeGuideModal">Hướng dẫn chọn size</a></li>
+                    </ul>
+                </div>
+
+                <!-- Cột 4: Mạng xã hội -->
+                <div class="col-lg-3 col-md-6 mb-4 footer-col">
+                    <h5>KẾT NỐI</h5>
+                    <div class="d-flex gap-3 justify-content-center">
+                        <a href="#" class="fs-4"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="fs-4"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="fs-4"><i class="fab fa-tiktok"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="border-secondary">
+            <div class="text-center small text-white">
+                &copy; 2026 Luxury Shoes. Bản quyền thuộc về nhóm 4.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals cho phần Thông tin & Dịch vụ -->
+    
+    <!-- Modal Về chúng tôi -->
+    <div class="modal fade" id="aboutModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold text-gold-luxury" style="color: #b38728 !important; -webkit-text-fill-color: initial; background: none;">Về LUXURY SHOES</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>LUXURY SHOES được thành lập với sứ mệnh mang đến những đôi giày chính hãng chất lượng nhất cho giới trẻ. Chúng tôi cam kết nguồn gốc sản phẩm rõ ràng, giá cả cạnh tranh và dịch vụ chăm sóc khách hàng tận tâm.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal FAQ -->
+    <div class="modal fade" id="faqModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Câu hỏi thường gặp (FAQ)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>1. Shop có ship COD không?</strong><br>Có, chúng tôi hỗ trợ ship COD toàn quốc. Bạn được kiểm tra hàng trước khi thanh toán.</p>
+                    <p><strong>2. Bao lâu thì nhận được hàng?</strong><br>Thời gian giao hàng từ 2-4 ngày tùy khu vực.</p>
+                    <p><strong>3. Giày có hộp không?</strong><br>Tất cả sản phẩm đều Fullbox và phụ kiện đi kèm.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Điều khoản -->
+    <div class="modal fade" id="termsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Điều khoản & Điều kiện</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Bằng việc mua hàng tại LUXURY SHOES, quý khách đồng ý tuân thủ các quy định về đặt hàng, thanh toán và sử dụng website của chúng tôi. Chúng tôi có quyền từ chối phục vụ nếu phát hiện hành vi gian lận.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Thanh toán -->
+    <div class="modal fade" id="paymentModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Phương thức thanh toán</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <ul>
+                        <li>Thanh toán khi nhận hàng (COD).</li>
+                        <li>Chuyển khoản ngân hàng (Vietcombank, MB Bank).</li>
+                        <li>Ví điện tử Momo, ZaloPay.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Hoàn trả -->
+    <div class="modal fade" id="returnModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Chính sách hoàn trả</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Đổi trả miễn phí trong vòng <strong>7 ngày</strong> nếu:</p>
+                    <ul>
+                        <li>Sản phẩm bị lỗi do nhà sản xuất.</li>
+                        <li>Giao sai size, sai mẫu.</li>
+                        <li>Sản phẩm chưa qua sử dụng và còn nguyên tem mác.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Giao hàng -->
+    <div class="modal fade" id="shippingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Thông tin giao hàng</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Phí vận chuyển đồng giá <strong>30.000đ</strong> toàn quốc.</p>
+                    <p>Miễn phí vận chuyển cho đơn hàng từ 2.000.000đ trở lên.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Bảo mật -->
+    <div class="modal fade" id="privacyModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Chính sách bảo mật</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Chúng tôi cam kết bảo mật tuyệt đối thông tin cá nhân của khách hàng (Số điện thoại, Địa chỉ, Email) và không chia sẻ cho bên thứ ba.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Chọn Size Nhanh (Khi ấn Thêm vào giỏ từ danh sách) -->
+    <div class="modal fade" id="sizeSelectionModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-uppercase text-gold-luxury" style="background: none; -webkit-text-fill-color: initial; color: #b38728;">Chọn Size Giày</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center pt-4">
+                    <p class="mb-3 text-muted">Vui lòng chọn kích cỡ phù hợp:</p>
+                    <select class="form-select luxury-select w-75 mx-auto text-center fs-5" id="quick-size-select">
+                        <option value="38">Size 38</option>
+                        <option value="39">Size 39</option>
+                        <option value="40">Size 40</option>
+                        <option value="41" selected>Size 41</option>
+                        <option value="42">Size 42</option>
+                        <option value="43">Size 43</option>
+                    </select>
+                </div>
+                <div class="modal-footer border-0 justify-content-center pb-4">
+                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-luxury px-4" onclick="confirmSizeSelection()">XÁC NHẬN</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js" type="text/javascript"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const products = getProducts();
+            const categoryTitleEl = document.getElementById('page-title');
+            let productsToDisplay = [...products]; // Bắt đầu với tất cả sản phẩm
+
+            // Lấy các tham số từ URL
+            const gender = getQueryParam('gender');
+            const type = getQueryParam('type');
+            const status = getQueryParam('status');
+            const search = getQueryParam('search');
+
+            // Lọc cơ bản từ URL
+            if (gender) {
+                productsToDisplay = productsToDisplay.filter(p => p.gender === gender);
+                categoryTitleEl.textContent = gender === 'nam' ? 'GIÀY NAM' : (gender === 'nu' ? 'GIÀY NỮ' : 'GIÀY TRẺ EM');
+            }
+            if (search) {
+                productsToDisplay = productsToDisplay.filter(p => p.name.toLowerCase().includes(search.toLowerCase()));
+                document.getElementById('search-input').value = search;
+                categoryTitleEl.textContent = `KẾT QUẢ TÌM KIẾM: "${search.toUpperCase()}"`;
+            }
+            if (type) {
+                productsToDisplay = productsToDisplay.filter(p => p.type === type);
+                const typeNames = {
+                    'sneaker': 'GIÀY THỂ THAO',
+                    'tay': 'GIÀY DA',
+                    'luoi': 'GIÀY LƯỜI',
+                    'boot': 'GIÀY BOOT'
+                };
+                if (typeNames[type]) categoryTitleEl.textContent = typeNames[type];
+            }
+            if (status) {
+                if (status === 'new') { productsToDisplay = productsToDisplay.filter(p => p.isNew); categoryTitleEl.textContent = 'HÀNG MỚI VỀ'; }
+                if (status === 'bestseller') { productsToDisplay = productsToDisplay.filter(p => p.isBestSeller); categoryTitleEl.textContent = 'SẢN PHẨM BÁN CHẠY'; }
+                if (status === 'sale') {
+                    // Lọc sản phẩm giảm giá >= 50%
+                    productsToDisplay = productsToDisplay.filter(p => {
+                        if (!p.sale_price) return false;
+                        const discountPercent = ((p.price - p.sale_price) / p.price) * 100;
+                        return discountPercent >= 50;
+                    });
+                    categoryTitleEl.textContent = 'HÀNG SIÊU SALE';
+                }
+            }
+
+            // Hàm xử lý lọc nâng cao (Search + Brand + Price)
+            function applyFilters() {
+                let filtered = [...productsToDisplay]; // Lọc trên tập đã lọc theo URL
+                
+                const searchText = document.getElementById('search-input').value.toLowerCase();
+                const brandVal = document.getElementById('brand-filter').value;
+                const priceVal = document.getElementById('price-filter').value;
+
+                // Search Text
+                if (searchText) {
+                    filtered = filtered.filter(p => p.name.toLowerCase().includes(searchText));
+                }
+
+                // Brand
+                if (brandVal) {
+                    filtered = filtered.filter(p => p.brand === brandVal);
+                }
+
+                // Price
+                if (priceVal) {
+                    if (priceVal === 'low') filtered = filtered.filter(p => p.price < 1000000);
+                    if (priceVal === 'mid') filtered = filtered.filter(p => p.price >= 1000000 && p.price <= 3000000);
+                    if (priceVal === 'high') filtered = filtered.filter(p => p.price > 3000000);
+                }
+
+                renderProducts('products-grid', filtered);
+            }
+
+            // Gán sự kiện cho nút Lọc
+            document.getElementById('btn-filter').addEventListener('click', applyFilters);
+            
+            // Enter trong ô tìm kiếm cũng kích hoạt lọc
+            document.getElementById('search-input').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') applyFilters();
+            });
+
+            renderProducts('products-grid', productsToDisplay);
+            updateAuthUI();
+            updateCartCount();
+        });
+    </script>
+</body>
+</html>
