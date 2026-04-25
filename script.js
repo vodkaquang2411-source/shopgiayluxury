@@ -241,6 +241,15 @@ function saveProducts(productsToSave) {
     localStorage.setItem(PRODUCTS_KEY, JSON.stringify(productsToSave));
 }
 
+const CATEGORIES_KEY = 'my_app_categories_list';
+function getCategoriesList() {
+    const defaultCats = ['sneaker', 'tay', 'luoi', 'boot'];
+    const stored = localStorage.getItem(CATEGORIES_KEY);
+    if (stored) return JSON.parse(stored);
+    localStorage.setItem(CATEGORIES_KEY, JSON.stringify(defaultCats));
+    return defaultCats;
+}
+
 // --- FIREBASE CONFIG & AUTH FUNCTIONS ---
 
 // CẤU HÌNH FIREBASE - Sử dụng cấu hình bạn đã cung cấp
@@ -347,6 +356,97 @@ async function loginUser(email, password) {
         alert(msg);
         return false;
     }
+}
+
+// --- SOCIAL & PHONE AUTH FUNCTIONS ---
+
+async function loginWithGoogle() {
+    try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        const result = await auth.signInWithPopup(provider);
+        const user = result.user;
+
+        // Kiểm tra/Tạo user trong Firestore
+        await syncUserToFirestore(user, user.displayName);
+        
+        window.location.href = 'index.html';
+    } catch (error) {
+        console.error("Lỗi đăng nhập Google:", error);
+        alert("Không thể đăng nhập bằng Google: " + error.message);
+    }
+}
+
+let confirmationResult = null;
+
+async function sendOTP() {
+    const phoneNumber = document.getElementById('phone-number').value.trim();
+    if (!phoneNumber.startsWith('+')) {
+        alert("Vui lòng nhập đầy đủ mã quốc gia (VD: +84...)");
+        return;
+    }
+
+    try {
+        const appVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', { 'size': 'invisible' });
+        confirmationResult = await auth.signInWithPhoneNumber(phoneNumber, appVerifier);
+        
+        document.getElementById('phone-input-step').style.display = 'none';
+        document.getElementById('otp-input-step').style.display = 'block';
+        showToast("Đã gửi mã OTP!");
+    } catch (error) {
+        console.error("Lỗi gửi OTP:", error);
+        alert("Lỗi gửi OTP: " + error.message);
+    }
+}
+
+async function verifyOTP() {
+    const code = document.getElementById('otp-code').value.trim();
+    if (code.length !== 6) {
+        alert("Mã OTP phải có 6 chữ số.");
+        return;
+    }
+
+    try {
+        const result = await confirmationResult.confirm(code);
+        const user = result.user;
+
+        // Đối với SĐT, name có thể để là Số điện thoại luôn
+        await syncUserToFirestore(user, user.phoneNumber);
+        
+        const modal = bootstrap.Modal.getInstance(document.getElementById('phoneLoginModal'));
+        if(modal) modal.hide();
+        
+        window.location.href = 'index.html';
+    } catch (error) {
+        console.error("Lỗi xác thực OTP:", error);
+        alert("Mã OTP không chính xác hoặc đã hết hạn.");
+    }
+}
+
+function resetPhoneStep() {
+    document.getElementById('phone-input-step').style.display = 'block';
+    document.getElementById('otp-input-step').style.display = 'none';
+}
+
+async function syncUserToFirestore(user, defaultName) {
+    const userDoc = await db.collection('users').doc(user.uid).get();
+    let userData;
+
+    if (!userDoc.exists) {
+        userData = {
+            name: defaultName || 'Khách hàng',
+            email: user.email || '',
+            phone: user.phoneNumber || '',
+            role: (user.email === 'admin@gmail.com') ? 'admin' : 'user',
+            createdAt: new Date().toISOString()
+        };
+        await db.collection('users').doc(user.uid).set(userData);
+    } else {
+        userData = userDoc.data();
+    }
+    
+    sessionStorage.setItem(CURRENT_USER_KEY, JSON.stringify(userData));
+    showToast(`Chào mừng ${userData.name}!`);
+    return userData;
 }
 
 // This function is called by the "Đăng Xuất" link
@@ -483,6 +583,41 @@ function addToCart(productId, size = null) {
 
     saveCart(cart);
     alert(`${product.name} đã được thêm vào giỏ hàng!`);
+    updateCartCount();
+
+    // Hiệu ứng rung icon giỏ hàng
+    const cartBtn = document.querySelector('.nav-icon-btn .fa-shopping-cart')?.parentElement;
+    if (cartBtn) {
+        cartBtn.classList.remove('cart-vibrate');
+        void cartBtn.offsetWidth; // Trigger reflow
+        cartBtn.classList.add('cart-vibrate');
+    }
+}
+
+// --- HÀM MUA NGAY (CHUYỂN ĐẾN THANH TOÁN) ---
+function buyNow(productId, size = "41") {
+    if (!getCurrentUser()) {
+        alert('Vui lòng đăng nhập để mua hàng!');
+        window.location.href = 'login.html';
+        return;
+    }
+
+    const cart = getCart();
+    const product = getProducts().find(p => p.id === productId);
+    
+    // Bỏ chọn tất cả các sản phẩm cũ trong giỏ để chỉ thanh toán món này
+    cart.forEach(item => item.selected = false);
+
+    const existingItem = cart.find(item => item.id === productId && item.size === size);
+    if (existingItem) {
+        existingItem.selected = true;
+    } else {
+        const priceToUse = (product.sale_price && product.sale_price < product.price) ? product.sale_price : product.price;
+        cart.push({ ...product, price: priceToUse, quantity: 1, size: size, selected: true });
+    }
+
+    saveCart(cart);
+    window.location.href = 'checkout.html';
 }
 
 // --- HÀM XỬ LÝ KHI CHỌN SIZE TỪ MODAL ---
@@ -752,14 +887,236 @@ function renderProductDetail() {
                     </select>
                 </div>
 
-                <button class="btn btn-primary btn-lg" onclick="addToCart(${product.id}, document.getElementById('size-select').value)">🛒 Mua Ngay</button>
-                <a href="products.html" class="btn btn-outline-secondary btn-lg ms-2">Tiếp tục xem</a>
+                <div class="d-flex gap-2 mt-4">
+                    <button class="btn btn-luxury-buy btn-lg flex-grow-1" onclick="buyNow(${product.id}, document.getElementById('size-select').value)">MUA NGAY</button>
+                    <button class="btn btn-outline-dark btn-lg flex-grow-1" onclick="addToCart(${product.id}, document.getElementById('size-select').value)">THÊM VÀO GIỎ</button>
+                </div>
+                <div class="mt-3">
+                    <a href="products.html" class="text-muted small text-decoration-none"><i class="fas fa-arrow-left"></i> Tiếp tục xem sản phẩm khác</a>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-5">
+            <div class="col-12">
+                <hr>
+                <h4 class="fw-bold mb-4">ĐÁNH GIÁ SẢN PHẨM</h4>
+                <div id="reviews-list" class="mb-5">
+                    <p class="text-muted">Đang tải đánh giá...</p>
+                </div>
+                
+                <div id="review-form-container" class="bg-light p-4 rounded">
+                    <h5>Gửi đánh giá của bạn</h5>
+                    <div id="auth-check-review">
+                        <p>Vui lòng <a href="login.html">đăng nhập</a> để viết đánh giá.</p>
+                    </div>
+                    <form id="review-form" style="display:none;" onsubmit="submitReview(event, ${product.id})">
+                        <div class="mb-3">
+                            <label class="form-label d-block">Mức độ hài lòng:</label>
+                            <div class="rating-input">
+                                <input type="radio" name="rating" value="5" id="star5" required><label for="star5" class="fas fa-star"></label>
+                                <input type="radio" name="rating" value="4" id="star4"><label for="star4" class="fas fa-star"></label>
+                                <input type="radio" name="rating" value="3" id="star3"><label for="star3" class="fas fa-star"></label>
+                                <input type="radio" name="rating" value="2" id="star2"><label for="star2" class="fas fa-star"></label>
+                                <input type="radio" name="rating" value="1" id="star1"><label for="star1" class="fas fa-star"></label>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="review-comment" class="form-label">Nhận xét:</label>
+                            <textarea class="form-control" id="review-comment" rows="3" placeholder="Chia sẻ cảm nhận của bạn về sản phẩm..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-dark">Gửi Đánh Giá</button>
+                    </form>
+                </div>
             </div>
         </div>
     `;
-
+    
+    loadReviews(product.id);
+    checkReviewAuth();
     
     renderRelatedProducts(product);
+}
+
+function checkReviewAuth() {
+    const user = getCurrentUser();
+    const authMsg = document.getElementById('auth-check-review');
+    const form = document.getElementById('review-form');
+    if (user && form && authMsg) {
+        authMsg.style.display = 'none';
+        form.style.display = 'block';
+    }
+}
+
+async function loadReviews(productId) {
+    const reviewsContainer = document.getElementById('reviews-list');
+    if (!reviewsContainer) return;
+
+    // --- KHO DỮ LIỆU ĐÁNH GIÁ PHONG PHÚ ---
+    const reviewPool = [
+        { name: "Nguyễn Văn Hùng", stars: 5, comment: "Giày đi cực êm, form lên chân rất đẹp. Đáng tiền!", date: "1 ngày trước" },
+        { name: "Lê Thị Thảo", stars: 4, comment: "Màu sắc y hình, đóng gói rất cẩn thận và chuyên nghiệp.", date: "3 ngày trước" },
+        { name: "Trần Minh Quang", stars: 5, comment: "Đã mua lần 2, chất lượng da vẫn tuyệt vời như vậy.", date: "5 ngày trước" },
+        { name: "Phạm Tuấn Anh", stars: 5, comment: "Đế giày bám đường tốt, rất thích hợp cho vận động mạnh.", date: "1 tuần trước" },
+        { name: "Đặng Thu Hà", stars: 4, comment: "Tư vấn size chuẩn, mình mang rất vừa vặn.", date: "2 ngày trước" },
+        { name: "Vũ Đức Thịnh", stars: 5, comment: "Hàng chính hãng, check code chuẩn. Sẽ ủng hộ shop dài dài.", date: "4 ngày trước" },
+        { name: "Hoàng Gia Bảo", stars: 3, comment: "Giày đẹp nhưng shipper giao hàng hơi lâu một chút.", date: "6 ngày trước" },
+        { name: "Bùi Tuyết Mai", stars: 5, comment: "Mua tặng người yêu, anh ấy khen mãi không thôi.", date: "10 ngày trước" }
+    ];
+
+    // Thuật toán chọn 3 đánh giá ngẫu nhiên nhưng cố định theo từng ID sản phẩm
+    const startIndex = (productId * 2) % reviewPool.length;
+    const selectedFake = [
+        reviewPool[startIndex],
+        reviewPool[(startIndex + 1) % reviewPool.length],
+        reviewPool[(startIndex + 2) % reviewPool.length]
+    ];
+
+    let allReviews = [...selectedFake.map(r => ({ userName: r.name, rating: r.stars, comment: r.comment, date: r.date, isFake: true }))];
+
+    try {
+        if (db) {
+            const snapshot = await db.collection('reviews').where('productId', '==', productId).get();
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                allReviews.unshift({ 
+                    userName: data.userName, 
+                    rating: data.rating, 
+                    comment: data.comment, 
+                    date: new Date(data.timestamp).toLocaleDateString('vi-VN'),
+                    isFake: false 
+                });
+            });
+        }
+
+        // --- 1. TÍNH TOÁN THỐNG KÊ ---
+        const total = allReviews.length;
+        const counts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+        let sumStars = 0;
+        allReviews.forEach(r => {
+            counts[r.rating]++;
+            sumStars += r.rating;
+        });
+        const avgScore = (sumStars / total).toFixed(1);
+
+        // --- 2. RENDER BẢNG TỔNG HỢP ---
+        let summaryHtml = `
+            <div class="rating-summary-box row g-0">
+                <div class="col-md-4 text-center d-flex flex-column justify-content-center border-end">
+                    <div class="rating-avg-score fw-bold">${avgScore}</div>
+                    <div class="text-warning my-2">
+                        ${'<i class="fas fa-star"></i>'.repeat(Math.floor(avgScore))}
+                        ${avgScore % 1 >= 0.5 ? '<i class="fas fa-star-half-alt"></i>' : (avgScore < 5 ? '<i class="far fa-star"></i>' : '')}
+                    </div>
+                    <div class="text-muted small">${total} nhận xét khách quan</div>
+                </div>
+                <div class="col-md-8 ps-md-4 py-2">
+                    ${[5, 4, 3, 2, 1].map(star => {
+                        const percentage = total > 0 ? (counts[star] / total * 100).toFixed(0) : 0;
+                        return `
+                            <div class="rating-bar-item">
+                                <span class="small fw-bold" style="width: 45px;">${star} sao</span>
+                                <div class="rating-progress">
+                                    <div class="rating-progress-fill" style="width: ${percentage}%"></div>
+                                </div>
+                                <span class="small text-muted" style="width: 35px;">${percentage}%</span>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+        `;
+
+        // --- 3. RENDER DANH SÁCH BÌNH LUẬN ---
+        let listHtml = '';
+        allReviews.forEach(rev => {
+            const starsHtml = '<span class="ms-2 d-inline-flex align-items-center">' + '<i class="fas fa-star text-warning" style="font-size: 0.85rem; margin-right: 2px;"></i>'.repeat(rev.rating) + '<i class="far fa-star text-muted" style="font-size: 0.85rem; margin-right: 2px;"></i>'.repeat(5 - rev.rating) + '</span>';
+            listHtml += `
+                <div class="review-item ${rev.isFake ? 'fake-review' : ''}">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="text-dark fw-bold d-flex align-items-center">
+                            <span>${rev.userName}</span> ${starsHtml}
+                        </div>
+                        <span class="review-meta">${rev.date}</span>
+                    </div>
+                    ${rev.isFake ? '<div class="small text-success mb-2"><i class="fas fa-check-circle"></i> Đã mua hàng tại Luxury Shoes</div>' : ''}
+                    <p class="mb-0 mt-2">${rev.comment}</p>
+                </div>
+            `;
+        });
+
+        reviewsContainer.innerHTML = summaryHtml + listHtml;
+    } catch (error) {
+        console.error("Lỗi tải đánh giá:", error);
+        reviewsContainer.innerHTML = '<p class="text-center text-muted">Không thể kết nối dữ liệu đánh giá.</p>';
+    }
+}
+
+// --- GIẢ LẬP THÔNG BÁO ĐƠN HÀNG MỚI (SALES POP) ---
+function initSalesPop() {
+    const names = ["Nguyễn An", "Trần Bình", "Lê Chi", "Hoàng Dũng", "Phạm Giang", "Vũ Hải", "Đặng Khánh"];
+    const products = getProducts();
+    
+    let notifEl = document.getElementById('sales-pop');
+    if (!notifEl) {
+        notifEl = document.createElement('div');
+        notifEl.className = 'order-notif';
+        notifEl.id = 'sales-pop';
+        document.body.appendChild(notifEl);
+    }
+
+    setInterval(() => {
+        const randomName = names[Math.floor(Math.random() * names.length)];
+        const randomProduct = products[Math.floor(Math.random() * products.length)];
+        
+        notifEl.innerHTML = `
+            <img src="${randomProduct.image}" class="notif-img" onerror="this.src='img/logo.jpg'">
+            <div class="notif-content">
+                <strong>${randomName}</strong> vừa đặt mua <br>
+                <span class="text-gold">${randomProduct.name}</span>
+                <div class="notif-time">vừa xong</div>
+            </div>
+        `;
+        
+        notifEl.classList.add('active');
+        
+        setTimeout(() => {
+            notifEl.classList.remove('active');
+        }, 5000);
+
+    }, 25000);
+}
+
+// Khởi tạo Sales Pop khi trang đã sẵn sàng
+document.addEventListener('DOMContentLoaded', () => {
+    initSalesPop();
+});
+
+async function submitReview(event, productId) {
+    event.preventDefault();
+    const user = getCurrentUser();
+    if (!user) return;
+
+    const comment = document.getElementById('review-comment').value;
+    const ratingEl = document.querySelector('input[name="rating"]:checked');
+    const rating = ratingEl ? ratingEl.value : 5;
+
+    try {
+        await db.collection('reviews').add({
+            productId: productId,
+            userId: auth.currentUser.uid,
+            userName: user.name,
+            rating: parseInt(rating),
+            comment: comment,
+            timestamp: new Date().toISOString()
+        });
+
+        showToast('Cảm ơn bạn đã đánh giá sản phẩm!');
+        document.getElementById('review-form').reset();
+        loadReviews(productId); // Tải lại danh sách
+    } catch (error) {
+        console.error("Lỗi gửi đánh giá:", error);
+        alert('Không thể gửi đánh giá: ' + error.message);
+    }
 }
 
 function renderRelatedProducts(currentProduct) {
@@ -959,7 +1316,7 @@ function renderCheckoutSummary() {
 
 // --- ADMIN FUNCTIONS ---
 
-function renderAdminDashboard() {
+async function renderAdminDashboard() {
     const productTable = document.getElementById('admin-product-table');
     const orderTable = document.getElementById('admin-order-table');
     
@@ -976,15 +1333,13 @@ function renderAdminDashboard() {
             html += `
                 <tr id="product-row-${p.id}">
                     <td>${p.id}</td>
-                    <td><img src="${p.image}" style="width: 40px;"> ${p.name}</td>
+                    <td><img src="${p.image}" style="width: 40px; height: 40px; object-fit: contain;" class="me-2"> <strong>${p.name}</strong></td>
                     <td><input type="number" class="form-control form-control-sm" id="price-${p.id}" value="${p.price}"></td>
-                    <td><input type="number" class="form-control form-control-sm" id="sale_price-${p.id}" value="${p.sale_price || ''}" placeholder="Chưa giảm"></td>
-                    <td><input type="number" class="form-control form-control-sm" id="discount-${p.id}" value="${currentDiscount}" min="0" max="99" placeholder="%"></td>
+                    <td><input type="number" class="form-control form-control-sm" id="sale_price-${p.id}" value="${p.sale_price || ''}" placeholder="Giá sale"></td>
+                    <td><input type="number" class="form-control form-control-sm" id="discount-${p.id}" value="${currentDiscount}" placeholder="%"></td>
                     <td><input type="number" class="form-control form-control-sm" id="sold-${p.id}" value="${p.sold}"></td>
-                    <td>
-                        <input type="number" class="form-control form-control-sm" id="stock-${p.id}" value="${p.stock}">
-                    </td>
-                    <td><button class="btn btn-sm btn-primary" onclick="updateProduct(${p.id})">Lưu</button></td>
+                    <td><input type="number" class="form-control form-control-sm" id="stock-${p.id}" value="${p.stock}"></td>
+                    <td><button class="btn btn-sm btn-primary w-100" onclick="updateProduct(${p.id})">Lưu</button></td>
                 </tr>
             `;
         });
@@ -995,7 +1350,6 @@ function renderAdminDashboard() {
     if (orderTable) {
         const orders = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
         if (orders.length === 0) {
-            orderTable.innerHTML = '<tr><td colspan="6" class="text-center">Chưa có đơn hàng nào.</td></tr>';
             orderTable.innerHTML = '<tr><td colspan="7" class="text-center">Chưa có đơn hàng nào.</td></tr>';
         } else {
             let html = '';
@@ -1037,21 +1391,116 @@ function renderAdminDashboard() {
     // Update Admin Stats
     const totalOrdersEl = document.getElementById('total-orders');
     const totalRevenueEl = document.getElementById('total-revenue');
+    const weeklyRevenueEl = document.getElementById('weekly-revenue');
+    const monthlyRevenueEl = document.getElementById('monthly-revenue');
     const totalSoldEl = document.getElementById('total-sold-products');
     
     if(totalOrdersEl) {
         const orders = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
         totalOrdersEl.innerText = orders.length;
         
-        
-        const validOrders = orders.filter(o => o.status !== 'Hủy');
+        // --- CẤU HÌNH NGÀY BẮT ĐẦU TÍNH: 21-04-2026 ---
+        const REVENUE_START_DATE = new Date('2026-04-21T00:00:00').getTime();
+        const validOrders = orders.filter(o => o.status !== 'Hủy' && o.id >= REVENUE_START_DATE);
+
+        // Tính doanh thu tổng
         const revenue = validOrders.reduce((sum, o) => sum + o.total, 0);
         if(totalRevenueEl) totalRevenueEl.innerText = formatPrice(revenue) + ' đ';
 
+        // Tính lợi nhuận (Giả định 30% doanh thu là lãi)
+        const profit = Math.round(revenue * 0.3);
+        const totalProfitEl = document.getElementById('total-profit');
+        if(totalProfitEl) totalProfitEl.innerText = formatPrice(profit) + ' đ';
+
+        // Doanh thu tuần (7 ngày qua)
+        const sevenDaysAgo = Date.now() - (7 * 24 * 60 * 60 * 1000);
+        const weeklyOrders = validOrders.filter(o => o.id >= sevenDaysAgo);
+        const weeklyRevenue = weeklyOrders.reduce((sum, o) => sum + o.total, 0);
+        if(weeklyRevenueEl) weeklyRevenueEl.innerText = formatPrice(weeklyRevenue) + ' đ';
+        if(document.getElementById('table-weekly-rev')) document.getElementById('table-weekly-rev').innerText = formatPrice(weeklyRevenue) + ' đ';
+        if(document.getElementById('table-weekly-count')) document.getElementById('table-weekly-count').innerText = weeklyOrders.length;
+
+        // Doanh thu tháng (Từ đầu tháng dương lịch hiện tại)
+        const startOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime();
+        const monthlyOrders = validOrders.filter(o => o.id >= startOfMonth);
+        const monthlyRevenue = monthlyOrders.reduce((sum, o) => sum + o.total, 0);
+        if(monthlyRevenueEl) monthlyRevenueEl.innerText = formatPrice(monthlyRevenue) + ' đ';
+        if(document.getElementById('table-monthly-rev')) document.getElementById('table-monthly-rev').innerText = formatPrice(monthlyRevenue) + ' đ';
+        if(document.getElementById('table-monthly-count')) document.getElementById('table-monthly-count').innerText = monthlyOrders.length;
+
+        if(document.getElementById('table-total-rev')) document.getElementById('table-total-rev').innerText = formatPrice(revenue) + ' đ';
+        if(document.getElementById('table-total-count')) document.getElementById('table-total-count').innerText = validOrders.length;
         
         let soldFromOrders = orders.reduce((sum, o) => sum + o.items.reduce((s, i) => s + i.quantity, 0), 0);
         if(totalSoldEl) totalSoldEl.innerText = soldFromOrders;
+
+        // Khởi tạo biểu đồ
+        initDualRevenueCharts(validOrders);
+
+        // Render new admin sections
+        await renderUsersTable();
+        await renderCategoriesTable();
     }
+}
+
+let weeklyChart = null;
+let monthlyChart = null;
+
+function initDualRevenueCharts(orders) {
+    const weeklyCtx = document.getElementById('weeklyRevenueChart');
+    const monthlyCtx = document.getElementById('monthlyRevenueChart');
+    if (!weeklyCtx || !monthlyCtx) return;
+
+    // 1. Dữ liệu 7 ngày gần nhất
+    const last7DaysLabels = [];
+    for (let i = 6; i >= 0; i--) {
+        const d = new Date(); d.setDate(d.getDate() - i);
+        last7DaysLabels.push(d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }));
+    }
+    const weeklyData = last7DaysLabels.map(label => getRevenueByDate(orders, label));
+
+    // 2. Dữ liệu 30 ngày gần nhất (nhóm theo 5 ngày 1 lần cho gọn)
+    const last30DaysLabels = [];
+    for (let i = 29; i >= 0; i--) {
+        const d = new Date(); d.setDate(d.getDate() - i);
+        last30DaysLabels.push(d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }));
+    }
+    const monthlyData = last30DaysLabels.map(label => getRevenueByDate(orders, label));
+
+    if (weeklyChart) weeklyChart.destroy();
+    if (monthlyChart) monthlyChart.destroy();
+
+    // Vẽ biểu đồ tuần (Line Chart)
+    weeklyChart = new Chart(weeklyCtx, {
+        type: 'line', 
+        data: {
+            labels: last7DaysLabels,
+            datasets: [{ label: 'Doanh thu', data: weeklyData, borderColor: '#D4AF37', backgroundColor: 'rgba(212, 175, 55, 0.1)', fill: true, tension: 0.4 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+
+    // Vẽ biểu đồ tháng (Bar Chart)
+    monthlyChart = new Chart(monthlyCtx, {
+        type: 'bar',
+        data: {
+            labels: last30DaysLabels,
+            datasets: [{ label: 'Doanh thu', data: monthlyData, backgroundColor: '#0dcaf0' }]
+        },
+        options: { 
+            responsive: true, 
+            maintainAspectRatio: false, 
+            plugins: { legend: { display: false } },
+            scales: { x: { ticks: { autoSkip: true, maxRotation: 45 } } }
+        }
+    });
+}
+
+function getRevenueByDate(orders, dateStr) {
+    return orders.filter(o => {
+        const orderDate = new Date(o.id).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+        return orderDate === dateStr;
+    }).reduce((sum, o) => sum + o.total, 0);
 }
 
 function updateOrderStatus(orderId, newStatus) {
@@ -1312,4 +1761,373 @@ function saveOrderUpdate() {
     } else {
         alert('Vui lòng nhập đầy đủ thông tin.');
     }
+}
+
+// --- ADMIN: USERS MANAGEMENT ---
+async function renderUsersTable() {
+    const usersTableBody = document.getElementById('admin-users-table');
+    if (!usersTableBody || !db) return;
+
+    try {
+        // Đợi Firebase Auth sẵn sàng nếu cần
+        const currentAuthUser = auth.currentUser;
+        const snapshot = await db.collection('users').get();
+        if (snapshot.empty) {
+            usersTableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Chưa có người dùng nào đăng ký.</td></tr>';
+            return;
+        }
+
+        let html = '';
+        snapshot.forEach(doc => {
+            const user = doc.data();
+            const uid = doc.id;
+            const isCurrentAdmin = (currentAuthUser && uid === currentAuthUser.uid) || user.email === 'admin@gmail.com'; 
+
+            html += `
+                <tr>
+                    <td>${uid.substring(0, 6)}...</td>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>
+                        <span class="badge bg-${user.role === 'admin' ? 'danger' : 'secondary'}">${user.role}</span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-2" onclick="openUserManagementModal('${uid}', '${user.name}', '${user.email}', '${user.role}')" ${isCurrentAdmin ? 'disabled' : ''}>
+                            <i class="fas fa-user-shield"></i> Quyền
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteUserAccount('${uid}')" ${isCurrentAdmin ? 'disabled' : ''}>
+                            <i class="fas fa-trash"></i> Xóa
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+        usersTableBody.innerHTML = html;
+    } catch (error) {
+        console.error("Firebase Error:", error);
+        if (error.code === 'permission-denied') {
+            usersTableBody.innerHTML = '<tr><td colspan="5" class="text-center text-danger">Lỗi: Bạn chưa cấu hình Rule "read" cho users trong Firebase Console.</td></tr>';
+        } else {
+            usersTableBody.innerHTML = '<tr><td colspan="5" class="text-center text-danger">Lỗi kết nối database: ' + error.message + '</td></tr>';
+        }
+    }
+}
+
+function openUserManagementModal(uid, name, email, role) {
+    const modalEl = document.getElementById('userManagementModal');
+    if (!modalEl) return;
+
+    document.getElementById('userManagementModalLabel').innerText = `Quản lý người dùng: ${name}`;
+    document.getElementById('modal-user-name').innerText = name;
+    document.getElementById('modal-user-email').innerText = email;
+    document.getElementById('modal-user-role').value = role;
+
+    const deleteBtn = document.getElementById('modal-delete-user-btn');
+    deleteBtn.onclick = () => deleteUserAccount(uid);
+    deleteBtn.disabled = (uid === auth.currentUser.uid); // Disable delete for current admin
+
+    const saveBtn = document.getElementById('modal-save-user-btn');
+    saveBtn.onclick = () => toggleAdminRole(uid, document.getElementById('modal-user-role').value);
+    saveBtn.disabled = (uid === auth.currentUser.uid); // Disable role change for current admin
+
+    const modal = new bootstrap.Modal(modalEl);
+    modal.show();
+}
+
+async function toggleAdminRole(uid, newRole) {
+    if (uid === auth.currentUser.uid) {
+        alert('Không thể thay đổi vai trò của tài khoản admin hiện tại.');
+        return;
+    }
+    if (!confirm(`Bạn có chắc chắn muốn thay đổi vai trò của người dùng này thành "${newRole}"?`)) return;
+    try {
+        await db.collection('users').doc(uid).update({ role: newRole });
+        alert('Cập nhật vai trò thành công!');
+        renderUsersTable();
+        const modal = bootstrap.Modal.getInstance(document.getElementById('userManagementModal'));
+        if(modal) modal.hide();
+    } catch (error) {
+        console.error("Lỗi cập nhật vai trò:", error);
+        alert('Không thể cập nhật vai trò: ' + error.message);
+    }
+}
+
+async function deleteUserAccount(uid) {
+    if (uid === auth.currentUser.uid) {
+        alert('Không thể xóa tài khoản admin hiện tại.');
+        return;
+    }
+    if (!confirm('Bạn có chắc chắn muốn xóa tài khoản người dùng này? Hành động này không thể hoàn tác.')) return;
+    try {
+        // Note: Client-side deletion only removes Firestore record. Actual Firebase Auth user deletion requires Admin SDK.
+        await db.collection('users').doc(uid).delete();
+        alert('Đã xóa tài khoản người dùng thành công!');
+        renderUsersTable();
+        const modal = bootstrap.Modal.getInstance(document.getElementById('userManagementModal'));
+        if(modal) modal.hide();
+    } catch (error) {
+        console.error("Lỗi xóa người dùng:", error);
+        alert('Không thể xóa người dùng: ' + error.message);
+    }
+}
+
+// --- ADMIN: CATEGORIES MANAGEMENT ---
+async function renderCategoriesTable() {
+    const categoriesListDiv = document.getElementById('admin-categories-list');
+    if (!categoriesListDiv) return;
+    
+    // Thêm nút "Thêm danh mục" ở đầu section
+    let html = `
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-bold m-0">Quản lý các loại giày</h5>
+            <button class="btn btn-dark btn-sm" onclick="promptAddCategory()">
+                <i class="fas fa-plus me-1"></i> Thêm danh mục mới
+            </div>
+        </div>
+    `;
+
+    const products = getProducts();
+    const categoryTypes = getCategoriesList();
+    const groupedProducts = {}; 
+
+    categoryTypes.forEach(type => groupedProducts[type] = []);
+    products.forEach(p => {
+        if (groupedProducts[p.type]) groupedProducts[p.type].push(p);
+    });
+
+    html += '<div class="accordion" id="categoriesAccordion">';
+    categoryTypes.forEach((type, index) => {
+        const categoryProducts = groupedProducts[type] || [];
+        const categoryName = type.charAt(0).toUpperCase() + type.slice(1); // Capitalize first letter
+        const categoryId = `category-${type}`;
+
+        html += `
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="heading${categoryId}">
+                    <button class="accordion-button fw-bold ${index === 0 ? '' : 'collapsed'}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse${categoryId}">
+                        <i class="fas fa-folder-open me-2 text-gold"></i> ${categoryName} — <span class="ms-2 badge bg-dark">${categoryProducts.length} sản phẩm</span>
+                    </button>
+                </h2>
+                <div id="collapse${categoryId}" class="accordion-collapse collapse ${index === 0 ? 'show' : ''}" data-bs-parent="#categoriesAccordion">
+                    <div class="accordion-body p-0">
+                        <ul class="list-group list-group-flush">
+                            ${categoryProducts.map(p => `
+                                <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                    <div class="d-flex align-items-center">
+                                        <img src="${p.image}" alt="${p.name}" class="admin-table-img me-3">
+                                        <div>
+                                            <div class="fw-bold">${p.name}</div>
+                                            <small class="text-muted">Giá: ${formatPrice(p.sale_price || p.price)} đ</small>
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="small">Tồn kho: <span class="badge ${p.stock < 5 ? 'bg-danger' : 'bg-success'}">${p.stock}</span></div>
+                                        <div class="small">Đã bán: <strong>${p.sold}</strong></div>
+                                    </div>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    html += '</div>';
+    categoriesListDiv.innerHTML = html;
+}
+
+function promptAddCategory() {
+    const newCat = prompt("Nhập tên mã danh mục mới (viết liền, không dấu, ví dụ: scandal, bup-be):");
+    if (newCat) {
+        const cats = getCategoriesList();
+        if (cats.includes(newCat.toLowerCase())) {
+            alert("Danh mục này đã tồn tại!");
+            return;
+        }
+        cats.push(newCat.toLowerCase());
+        localStorage.setItem(CATEGORIES_KEY, JSON.stringify(cats));
+        showToast("Đã thêm danh mục mới thành công!");
+        renderCategoriesTable();
+    }
+}
+
+// --- CHATBOX AI FUNCTIONS ---
+function toggleAIChat() {
+    const win = document.getElementById('ai-chat-window');
+    if (win) {
+        win.classList.toggle('active');
+    }
+}
+
+function showTab(tabName) {
+    // Hide all tabs
+    document.querySelectorAll('.admin-tab').forEach(tab => {
+        tab.style.display = 'none';
+    });
+    // Show the selected tab
+    const selectedTab = document.getElementById('tab-' + tabName);
+    if (selectedTab) {
+        selectedTab.style.display = 'block';
+        // Làm mới dữ liệu khi chuyển sang tab cụ thể
+        if (tabName === 'users') renderUsersTable();
+        if (tabName === 'categories') renderCategoriesTable();
+        if (tabName === 'products') renderAdminDashboard();
+    }
+    // Update active class in sidebar
+    document.querySelectorAll('.sidebar .nav-link').forEach(link => link.classList.remove('active'));
+    document.querySelector(`.sidebar .nav-link[onclick="showTab('${tabName}')"]`).classList.add('active');
+}
+
+async function sendChatMessage(presetMsg = null) {
+    const input = document.getElementById('chat-input');
+    const container = document.getElementById('chat-messages');
+    
+    // Lấy tin nhắn: ưu tiên presetMsg từ nút gợi ý, nếu không thì lấy từ input
+    const userMsg = presetMsg ? presetMsg : (input ? input.value.trim() : '');
+    if (!userMsg) return;
+
+    // Hiển thị tin nhắn người dùng
+    container.innerHTML += `
+        <div class="msg-row user-row">
+            <div class="chat-bubble bubble-user">${userMsg}</div>
+        </div>
+    `;
+    
+    if (input) input.value = '';
+    container.scrollTop = container.scrollHeight;
+
+    // Hiển thị trạng thái đang soạn tin
+    const typingId = 'typing-' + Date.now();
+    container.innerHTML += `
+        <div class="msg-row ai-row" id="${typingId}">
+            <div class="chat-bubble bubble-ai"><i class="fas fa-ellipsis-h fa-beat"></i> Shop đang trả lời...</div>
+        </div>
+    `;
+    container.scrollTop = container.scrollHeight;
+
+    // Xử lý logic phản hồi AI
+    setTimeout(() => {
+        const typingEl = document.getElementById(typingId);
+        if (typingEl) typingEl.remove();
+
+        const lowerMsg = userMsg.toLowerCase();
+        let aiReply = "Dạ, cảm ơn bạn đã quan tâm! Bạn có cần mình tư vấn cụ thể về mẫu mã nào không ạ?";
+
+        if (lowerMsg.includes("giá") || lowerMsg.includes("bao nhiêu") || lowerMsg.includes("tiền")) {
+            aiReply = "Dạ, các sản phẩm sneaker bên mình có giá từ 350k - 5 triệu, còn các dòng cao cấp có thể lên đến hơn 20 triệu ạ. Bạn đang quan tâm mẫu nào ạ?";
+        } else if (lowerMsg.includes("size") || lowerMsg.includes("cỡ")) {
+            aiReply = "Bên mình có đủ size từ 36 đến 44. Bạn có thể xem bảng quy đổi size ở cuối trang (Footer) hoặc nhắn chiều dài chân để mình tư vấn nhé!";
+        } else if (lowerMsg.includes("ship") || lowerMsg.includes("giao hàng") || lowerMsg.includes("bao lâu")) {
+            aiReply = "Shop ship COD toàn quốc đồng giá 30k, đơn trên 2 triệu sẽ được miễn phí ship ạ. Thời gian giao hàng khoảng 2-4 ngày.";
+        } else if (lowerMsg.includes("địa chỉ") || lowerMsg.includes("ở đâu") || lowerMsg.includes("shop")) {
+            aiReply = "Cửa hàng chính của Luxury Shoes nằm tại Hải Phòng ạ. Bạn cũng có thể đặt hàng trực tuyến ngay tại đây, rất nhanh chóng và an toàn.";
+        } else if (lowerMsg.includes("đổi trả") || lowerMsg.includes("hoàn tiền")) {
+            aiReply = "Shop hỗ trợ đổi trả miễn phí trong vòng 7 ngày nếu sản phẩm có lỗi từ nhà sản xuất hoặc nhầm size ạ.";
+        } else if (lowerMsg.includes("nike") || lowerMsg.includes("adidas") || lowerMsg.includes("jordan")) {
+            aiReply = "Dạ đó đều là những thương hiệu hàng đầu tại shop. Bạn hãy chọn mục 'Sản Phẩm' để xem những phối màu mới nhất vừa về kho nhé!";
+        }
+        
+        container.innerHTML += `
+            <div class="msg-row ai-row">
+                <div class="chat-bubble bubble-ai">${aiReply}</div>
+            </div>
+        `;
+        container.scrollTop = container.scrollHeight;
+    }, 1200);
+}
+
+function handleQuickReply(msg) {
+    sendChatMessage(msg);
+}
+
+// Hỗ trợ nhấn Enter để gửi tin nhắn
+document.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter' && document.activeElement.id === 'chat-input') sendChatMessage();
+});
+
+// Xử lý click vào biểu tượng kính lúp để thực hiện tìm kiếm
+document.addEventListener('click', function(e) {
+    // Kiểm tra nếu click vào icon search
+    if (e.target.classList.contains('fa-search')) {
+        const form = e.target.closest('form');
+        if (form) {
+            form.submit();
+        } else {
+            // Trường hợp đặc biệt trong trang danh sách sản phẩm (Sidebar filter)
+            // Nếu không nằm trong form, thử kích hoạt nút "ÁP DỤNG"
+            const filterBtn = document.getElementById('btn-filter');
+            if (filterBtn) {
+                filterBtn.click();
+            }
+        }
+    }
+});
+
+// --- LOGIC CHO FLASH SALE ---
+function startFlashSaleTimer() {
+    let totalSeconds = 3 * 3600; // 03:00:00
+    
+    const hBox = document.getElementById('h-box');
+    const mBox = document.getElementById('m-box');
+    const sBox = document.getElementById('s-box');
+    
+    if (!hBox) return;
+
+    const interval = setInterval(() => {
+        if (totalSeconds <= 0) {
+            clearInterval(interval);
+            return;
+        }
+        totalSeconds--;
+        
+        const h = Math.floor(totalSeconds / 3600);
+        const m = Math.floor((totalSeconds % 3600) / 60);
+        const s = totalSeconds % 60;
+        
+        hBox.innerText = String(h).padStart(2, '0');
+        mBox.innerText = String(m).padStart(2, '0');
+        sBox.innerText = String(s).padStart(2, '0');
+    }, 1000);
+}
+
+function renderFlashSale(products) {
+    const container = document.getElementById('flash-sale-products');
+    if (!container) return;
+
+    // Lấy 5 sản phẩm có giá sale thấp nhất
+    const flashItems = products
+        .filter(p => p.sale_price && p.sale_price < p.price)
+        .sort((a, b) => a.sale_price - b.sale_price)
+        .slice(0, 5);
+
+    container.innerHTML = flashItems.map(p => {
+        const discount = Math.round(((p.price - p.sale_price) / p.price) * 100);
+        // Giả lập tỷ lệ thanh tiến trình dựa trên số lượng đã bán (tối thiểu 70% để nhìn cho hấp dẫn)
+        const soldPercent = Math.max(70, Math.min(95, Math.round((p.sold / (p.sold + 20)) * 100)));
+
+        return `
+        <div class="col">
+            <div class="card h-100 border-0 shadow-sm position-relative" style="transition: transform 0.3s;">
+                <div class="position-absolute top-0 end-0 bg-warning text-dark fw-bold px-2 py-1 small" 
+                     style="z-index: 5; border-bottom-left-radius: 10px; border-top-right-radius: 20px;">
+                    -${discount}%
+                </div>
+                <a href="product-detail.html?id=${p.id}">
+                    <img src="${p.image}" class="card-img-top p-2" alt="${p.name}" style="height: 160px; object-fit: contain;" onerror="this.src='img/logo.jpg'">
+                </a>
+                <div class="card-body p-2 text-center">
+                        <h6 class="card-title text-truncate mb-1" title="${p.name}">${p.name}</h6>
+                    <div class="d-flex flex-column align-items-center mb-2">
+                        <span class="text-danger fw-bold">${formatPrice(p.sale_price)} đ</span>
+                        <span class="text-muted text-decoration-line-through small" style="font-size: 0.75rem;">${formatPrice(p.price)} đ</span>
+                    </div>
+                    <div class="flash-sale-progress mb-2">
+                        <div class="progress-bar-inner" style="width: ${soldPercent}%"></div>
+                        <span class="progress-text">ĐÃ BÁN ${p.sold > 1000 ? (p.sold/1000).toFixed(1) + 'K' : p.sold}</span>
+                    </div>
+                    <button class="btn btn-dark btn-sm w-100 py-1" style="font-size: 0.7rem;" onclick="addToCart(${p.id})">MUA NGAY</button>
+                </div>
+            </div>
+        </div>
+    `}).join('');
 }

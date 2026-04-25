@@ -8,62 +8,55 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" />
     <link rel="stylesheet" href="style.css">
 </head>
-<body class="bg-luxury-page">
+<body class="bg-luxury-page page-with-fixed-header">
 
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
-        <div class="container px-lg-4">
-            <!-- Bên trái: Logo -->
-            <a class="navbar-brand d-flex align-items-center" href="index.html">
-                <img src="img/logo.png" onerror="this.onerror=null; this.src='img/logo.jpg'" alt="Logo">
-                <span class="text-gold-luxury">LUXURY SHOES</span>
-            </a>
-            
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-
-            <!-- Ở giữa: Menu -->
-            <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
-                <ul class="navbar-nav align-items-center">
-                    <li class="nav-item">
-                        <a class="nav-link" href="index.html">Trang Chủ</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="products.html">Sản Phẩm</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="index.html#intro">Giới Thiệu</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#footer">Liên Hệ</a>
-                    </li>
-                </ul>
-            </div>
-
-            <!-- Bên phải: Tìm kiếm, Giỏ hàng, Tài khoản -->
-            <div class="d-flex align-items-center d-none d-lg-flex">
-                <!-- Search Form Small -->
-                <form action="products.html" method="GET" class="me-3 position-relative">
-                    <input type="text" name="search" placeholder="Tìm kiếm..." style="background: transparent; border: none; border-bottom: 1px solid #fff; color: #fff; width: 150px; outline: none; padding: 5px;">
-                    <button type="submit" style="background: none; border: none; position: absolute; right: 0; top: 5px; color: #fff;"><i class="fas fa-search"></i></button>
-                </form>
-
-                <a href="cart.html" class="nav-icon-btn position-relative me-3">
-                    <i class="fas fa-shopping-cart fa-lg"></i>
-                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;" id="cart-count">0</span>
+    <nav class="navbar navbar-dark fixed-top">
+        <!-- Tầng 1: Logo, Search, Cart/Auth -->
+        <div class="header-top w-100">
+            <div class="container d-flex align-items-center justify-content-between">
+                <!-- Bên trái: Logo -->
+                <a class="navbar-brand d-flex align-items-center m-0" href="index.html">
+                    <img src="img/logo.png" onerror="this.onerror=null; this.src='img/logo.jpg'" alt="Logo">
+                    <span class="text-gold-luxury ms-2 d-none d-sm-inline">LUXURY SHOES</span>
                 </a>
 
-                <div class="dropdown">
-                    <a href="#" class="nav-icon-btn dropdown-toggle" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="fas fa-user fa-lg"></i>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown" id="user-menu-links">
-                        <!-- Content handled by JS -->
-                        <li><a class="dropdown-item" href="login.html">Đăng Nhập</a></li>
-                        <li><a class="dropdown-item" href="register.html">Đăng Ký</a></li>
-                    </ul>
+                <!-- Ở giữa: Thanh tìm kiếm kéo dài -->
+                <div class="search-wrapper flex-grow-1 mx-4 d-none d-md-block">
+                    <form action="products.html" method="GET">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" name="search" class="search-input-luxury" placeholder="Bạn đang tìm đôi giày nào?">
+                    </form>
                 </div>
+
+                <!-- Bên phải: Cart & Tài khoản -->
+                <div class="d-flex align-items-center">
+                    <a href="cart.html" class="nav-icon-btn position-relative me-3">
+                        <i class="fas fa-shopping-cart fa-lg"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;" id="cart-count">0</span>
+                    </a>
+                    <div class="dropdown">
+                        <a href="#" class="nav-icon-btn dropdown-toggle" id="userDropdown" data-bs-toggle="dropdown">
+                            <i class="fas fa-user fa-lg"></i>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" id="user-menu-links">
+                            <li><a class="dropdown-item" href="login.html">Đăng Nhập</a></li>
+                            <li><a class="dropdown-item" href="register.html">Đăng Ký</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tầng 2: Navigation Menu -->
+        <div class="header-bottom w-100 d-none d-lg-block">
+            <div class="container">
+                <ul class="nav justify-content-center">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Trang Chủ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="products.html">Sản Phẩm</a></li>
+                    <li class="nav-item"><a class="nav-link" href="index.html#intro">Giới Thiệu</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#footer">Liên Hệ</a></li>
+                </ul>
             </div>
         </div>
     </nav>

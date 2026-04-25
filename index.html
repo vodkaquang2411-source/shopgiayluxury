@@ -11,62 +11,55 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" />
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="page-with-fixed-header">
 
     <!-- 1. HEADER (NAVBAR) -->
-    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
-        <div class="container px-lg-4">
-            <!-- Bên trái: Logo -->
-            <a class="navbar-brand d-flex align-items-center" href="index.html">
-                <img src="img/logo.png" onerror="this.onerror=null; this.src='img/logo.jpg'" alt="Logo">
-                <span class="text-gold-luxury">LUXURY SHOES</span>
-            </a>
-            
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-
-            <!-- Ở giữa: Menu -->
-            <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
-                <ul class="navbar-nav align-items-center">
-                    <li class="nav-item">
-                        <a class="nav-link active" href="index.html">Trang Chủ</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="products.html">Sản Phẩm</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#intro">Giới Thiệu</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#footer">Liên Hệ</a>
-                    </li>
-                </ul>
-            </div>
-
-            <!-- Bên phải: Tìm kiếm, Giỏ hàng, Tài khoản -->
-            <div class="d-flex align-items-center d-none d-lg-flex">
-                <!-- Search Form Small -->
-                <form action="products.html" method="GET" class="me-3 position-relative">
-                    <input type="text" name="search" placeholder="Tìm kiếm..." style="background: transparent; border: none; border-bottom: 1px solid #fff; color: #fff; width: 150px; outline: none; padding: 5px;">
-                    <button type="submit" style="background: none; border: none; position: absolute; right: 0; top: 5px; color: #fff;"><i class="fas fa-search"></i></button>
-                </form>
-
-                <a href="cart.html" class="nav-icon-btn position-relative me-3">
-                    <i class="fas fa-shopping-cart fa-lg"></i>
-                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;" id="cart-count">0</span>
+    <nav class="navbar navbar-dark fixed-top">
+        <!-- Tầng 1: Logo, Search, Cart/Auth -->
+        <div class="header-top w-100">
+            <div class="container d-flex align-items-center justify-content-between">
+                <!-- Bên trái: Logo -->
+                <a class="navbar-brand d-flex align-items-center m-0" href="index.html">
+                    <img src="img/logo.png" onerror="this.onerror=null; this.src='img/logo.jpg'" alt="Logo">
+                    <span class="text-gold-luxury ms-2 d-none d-sm-inline">LUXURY SHOES</span>
                 </a>
 
-                <div class="dropdown">
-                    <a href="#" class="nav-icon-btn dropdown-toggle" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="fas fa-user fa-lg"></i>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown" id="user-menu-links">
-                        <!-- Content handled by JS -->
-                        <li><a class="dropdown-item" href="login.html">Đăng Nhập</a></li>
-                        <li><a class="dropdown-item" href="register.html">Đăng Ký</a></li>
-                    </ul>
+                <!-- Ở giữa: Thanh tìm kiếm kéo dài -->
+                <div class="search-wrapper flex-grow-1 mx-4 d-none d-md-block">
+                    <form action="products.html" method="GET">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" name="search" class="search-input-luxury" placeholder="Bạn đang tìm đôi giày nào?">
+                    </form>
                 </div>
+
+                <!-- Bên phải: Cart & Tài khoản -->
+                <div class="d-flex align-items-center">
+                    <a href="cart.html" class="nav-icon-btn position-relative me-3">
+                        <i class="fas fa-shopping-cart fa-lg"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;" id="cart-count">0</span>
+                    </a>
+                    <div class="dropdown">
+                        <a href="#" class="nav-icon-btn dropdown-toggle" id="userDropdown" data-bs-toggle="dropdown">
+                            <i class="fas fa-user fa-lg"></i>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" id="user-menu-links">
+                            <li><a class="dropdown-item" href="login.html">Đăng Nhập</a></li>
+                            <li><a class="dropdown-item" href="register.html">Đăng Ký</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tầng 2: Navigation Menu -->
+        <div class="header-bottom w-100 d-none d-lg-block">
+            <div class="container">
+                <ul class="nav justify-content-center">
+                    <li class="nav-item"><a class="nav-link active" href="index.html">Trang Chủ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="products.html">Sản Phẩm</a></li>
+                    <li class="nav-item"><a class="nav-link" href="index.html#intro">Giới Thiệu</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#footer">Liên Hệ</a></li>
+                </ul>
             </div>
         </div>
     </nav>
@@ -80,35 +73,35 @@
         </div>
     </header>
 
-    <!-- Policy Section (Giữ lại theo yêu cầu) -->
-    <div class="container mt-5">
-        <div class="row py-4 bg-white shadow-sm border text-center">
-            <div class="col-lg-3 col-6 mb-3 mb-lg-0 border-end">
-                <div class="fs-2 text-gold mb-2"><i class="fas fa-check-circle"></i></div>
-                <h6 class="fw-bold text-uppercase">Chính hãng 100%</h6>
-                <small class="text-muted">Giày nhập từ Adidas, Nike US, UK, JP</small>
+    <!-- FLASH SALE SECTION -->
+    <section class="flash-sale-section">
+        <div class="container flash-sale-container"> <!-- Thêm class bo tròn phông nền -->
+            <div class="d-flex flex-column align-items-center mb-4">
+                <h2 class="flash-sale-title"><i class="fas fa-bolt flash-sale-icon"></i> FLASH SALE</h2>
+                <div class="d-flex align-items-center">
+                    <span class="countdown-label">Kết thúc sau :</span>
+                    <div class="d-flex align-items-center" id="flash-sale-timer">
+                        <div class="timer-box" id="h-box">03</div>
+                        <span class="timer-separator">:</span>
+                        <div class="timer-box" id="m-box">00</div>
+                        <span class="timer-separator">:</span>
+                        <div class="timer-box" id="s-box">00</div>
+                    </div>
+                </div>
             </div>
-            <div class="col-lg-3 col-6 mb-3 mb-lg-0 border-end">
-                <div class="fs-2 text-gold mb-2"><i class="fas fa-sync-alt"></i></div>
-                <h6 class="fw-bold text-uppercase">Đổi trả nhanh chóng</h6>
-                <small class="text-muted">Hỗ trợ đổi hàng miễn phí 7 ngày</small>
+            <div id="flash-sale-products" class="row g-3 row-cols-2 row-cols-md-3 row-cols-lg-5 justify-content-center">
+                <!-- Rendered by JS -->
             </div>
-            <div class="col-lg-3 col-6 border-end">
-                <div class="fs-2 text-gold mb-2"><i class="fas fa-fire"></i></div>
-                <h6 class="fw-bold text-uppercase">Chương trình sale khủng</h6>
-                <small class="text-muted">Đa dạng mẫu mã, giá rẻ nhất thị trường</small>
-            </div>
-            <div class="col-lg-3 col-6">
-                <div class="fs-2 text-gold mb-2"><i class="fas fa-laptop"></i></div>
-                <h6 class="fw-bold text-uppercase">Đặt hàng Online</h6>
-                <small class="text-muted">Tư vấn chuyên nghiệp, chuẩn size</small>
+            <div class="text-center mt-4">
+                <a href="products.html?status=sale" class="btn-view-all-flash">Xem tất cả</a>
             </div>
         </div>
-    </div>
+    </section>
 
+    <!-- KHỐI SẢN PHẨM TỔNG HỢP (NỐI LIỀN) -->
     <div class="container py-5">
         <!-- 4. DANH MỤC SẢN PHẨM -->
-        <div class="text-center mb-4"> <!-- Giảm khoảng cách -->
+        <div class="text-center mb-2">
             <h2 class="category-section-title">Danh Mục Sản Phẩm</h2>
         </div>
         <div class="row g-4">
@@ -116,9 +109,7 @@
                 <a href="products.html?type=sneaker" class="text-decoration-none">
                     <div class="category-card">
                         <div class="category-bg cat-sport"></div>
-                        <div class="category-overlay">
-                            <span class="category-text">Thể Thao</span>
-                        </div>
+                        <div class="category-overlay"><span class="category-text">Thể Thao</span></div>
                     </div>
                 </a>
             </div>
@@ -126,9 +117,7 @@
                 <a href="products.html?type=tay" class="text-decoration-none">
                     <div class="category-card">
                         <div class="category-bg cat-leather"></div>
-                        <div class="category-overlay">
-                            <span class="category-text">Giày Da</span>
-                        </div>
+                        <div class="category-overlay"><span class="category-text">Giày Da</span></div>
                     </div>
                 </a>
             </div>
@@ -136,9 +125,7 @@
                 <a href="products.html?type=luoi" class="text-decoration-none">
                     <div class="category-card">
                         <div class="category-bg cat-loafer"></div>
-                        <div class="category-overlay">
-                            <span class="category-text">Giày Lười</span>
-                        </div>
+                        <div class="category-overlay"><span class="category-text">Giày Lười</span></div>
                     </div>
                 </a>
             </div>
@@ -146,63 +133,91 @@
                 <a href="products.html?type=boot" class="text-decoration-none">
                     <div class="category-card">
                         <div class="category-bg cat-boot"></div>
-                        <div class="category-overlay">
-                            <span class="category-text">Boot</span>
-                        </div>
+                        <div class="category-overlay"><span class="category-text">Boot</span></div>
                     </div>
                 </a>
             </div>
         </div>
 
         <!-- 3. SẢN PHẨM NỔI BẬT -->
-        <div class="text-center mt-5 pt-4 mb-4"> <!-- Giảm khoảng cách -->
+        <div class="text-center mt-5 pt-4 mb-2">
             <h2 class="category-section-title">Sản Phẩm Nổi Bật</h2>
         </div>
-        <div id="featured-products" class="row">
-            <!-- Rendered by JS: 4 items/row -->
-        </div>
+        <div id="featured-products" class="row"></div>
 
-        <!-- Tình Trạng (Giữ lại theo yêu cầu) -->
-        <div class="mt-5 text-center pt-2">
-            <h2 class="category-section-title mb-4">TÌNH TRẠNG</h2> <!-- Giảm khoảng cách -->
-            <div class="row g-3">
-                <div class="col-md-4">
-                    <a href="products.html?status=new" class="category-link"><div class="category-item cat-new rounded shadow-sm"><h3>Hàng Mới</h3></div></a>
-                </div>
-                <div class="col-md-4">
-                    <a href="products.html?status=bestseller" class="category-link"><div class="category-item cat-hot rounded shadow-sm"><h3>Bán Chạy</h3></div></a>
-                </div>
-                <div class="col-md-4">
-                    <a href="products.html?status=sale" class="category-link"><div class="category-item cat-sale rounded shadow-sm"><h3>Siêu Sale</h3></div></a>
-                </div>
+        <!-- TÌNH TRẠNG -->
+        <div class="text-center mt-5 pt-4 mb-2">
+            <h2 class="category-section-title">Tình Trạng</h2>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <a href="products.html?status=new" class="category-link"><div class="category-item cat-new rounded shadow-sm"><h3>Hàng Mới</h3></div></a>
+            </div>
+            <div class="col-md-4">
+                <a href="products.html?status=bestseller" class="category-link"><div class="category-item cat-hot rounded shadow-sm"><h3>Bán Chạy</h3></div></a>
+            </div>
+            <div class="col-md-4">
+                <a href="products.html?status=sale" class="category-link"><div class="category-item cat-sale rounded shadow-sm"><h3>Siêu Sale</h3></div></a>
             </div>
         </div>
 
         <!-- 5. SẢN PHẨM BÁN CHẠY (Slider) -->
-        <div class="text-center mt-5 pt-4 mb-4"> <!-- Giảm khoảng cách -->
+        <div class="text-center mt-5 pt-4 mb-2">
             <h2 class="category-section-title">Best Sellers</h2>
         </div>
-        <div id="bestseller-slider" class="scrolling-wrapper row flex-nowrap pb-4 pt-2">
-            <!-- Rendered by JS -->
-        </div>
+        <div id="bestseller-slider" class="scrolling-wrapper row flex-nowrap pb-4 pt-2"></div>
     </div>
 
     <!-- 6. GIỚI THIỆU THƯƠNG HIỆU -->
-    <section class="py-5 bg-white" id="intro">
+    <section class="py-5" id="intro">
         <div class="container text-center" style="max-width: 800px;">
-            <h3 class="mb-4 text-gold fw-bold" style="font-family: 'Montserrat', sans-serif;">TINH HOA CHẾ TÁC & PHONG CÁCH VƯỢT THỜI GIAN</h3>
+            <h3 class="mb-4 text-gold fw-bold">TINH HOA CHẾ TÁC & PHONG CÁCH VƯỢT THỜI GIAN</h3>
             <p class="lead text-secondary">
                 Chúng tôi mang đến những đôi giày cao cấp với chất lượng hàng đầu, thiết kế tinh xảo và sự thoải mái tuyệt đối. 
                 <br><span class="text-gold-luxury fs-4">LUXURY SHOES</span> - Nơi khẳng định đẳng cấp quý ông và sự quyến rũ của phái đẹp.
             </p>
-            <img src="img/logo.png" onerror="this.onerror=null; this.src='img/logo.jpg'" alt="Signature" style="height: 280px; opacity: 0.8;" class="mt-3">
+            <img src="img/logo.png" onerror="this.onerror=null; this.src='img/logo.jpg'" alt="Signature">
         </div>
     </section>
+
+    <!-- Policy Section (Moved here) -->
+    <div class="container py-4 policy-section-wrapper">
+        <div class="row g-4 text-center">
+            <div class="col-lg-3 col-6">
+                <div class="policy-box">
+                    <i class="fas fa-check-circle policy-icon-authentic"></i>
+                    <h6 class="fw-bold text-uppercase">Chính hãng 100%</h6>
+                    <small class="text-muted">Giày Adidas, Nike US, UK, JP</small>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="policy-box">
+                    <i class="fas fa-sync-alt policy-icon-return"></i>
+                    <h6 class="fw-bold text-uppercase">Đổi trả nhanh chóng</h6>
+                    <small class="text-muted">Đổi hàng miễn phí 7 ngày</small>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="policy-box">
+                    <i class="fas fa-fire policy-icon-sale"></i>
+                    <h6 class="fw-bold text-uppercase">Sale khủng</h6>
+                    <small class="text-muted">Đa dạng mẫu mã, giá rẻ nhất</small>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="policy-box">
+                    <i class="fas fa-laptop policy-icon-online"></i>
+                    <h6 class="fw-bold text-uppercase">Đặt hàng Online</h6>
+                    <small class="text-muted">Tư vấn chuyên nghiệp, chuẩn size</small>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- 7. HÌNH ẢNH THỰC TẾ (Lifestyle) -->
     <section class="py-5">
         <div class="container">
-            <h4 class="text-center mb-4 fw-bold text-uppercase">Khách Hàng Của Chúng Tôi</h4>
+            <h4 class="text-center fw-bold text-uppercase lifestyle-title">Khách Hàng Của Chúng Tôi</h4>
             <div class="row g-2">
                 <div class="col-md-4 col-6"><img src="img/cacmaugiay/giaynu-mau.jpg" class="lifestyle-img" alt="Lifestyle 1"></div>
                 <div class="col-md-4 col-6"><img src="https://images.unsplash.com/photo-1460353581641-37baddab0fa2?auto=format&fit=crop&w=600&q=60" class="lifestyle-img" alt="Lifestyle 2"></div>
@@ -289,6 +304,52 @@
             </div>
         </div>
     </footer>
+
+    <!-- Chatbox AI (Left) -->
+    <div class="floating-chatbox">
+        <div class="chat-window" id="ai-chat-window">
+            <div class="chat-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-robot me-2"></i>Trợ Lý AI Luxury</span>
+                <button class="btn-close btn-close-white" onclick="toggleAIChat()"></button>
+            </div>
+            <div class="chat-body" id="chat-messages">
+                <div class="mb-2 text-start">
+                    <span class="badge bg-light text-dark p-2" style="white-space: normal; line-height: 1.4;">Xin chào! Tôi có thể giúp gì cho bạn về sản phẩm Luxury Shoes hôm nay?</span>
+                </div>
+            </div>
+            <div class="quick-replies" id="quick-replies">
+                <button class="quick-reply-btn" onclick="handleQuickReply('Giày sneaker giá bao nhiêu?')">Giá cả</button>
+                <button class="quick-reply-btn" onclick="handleQuickReply('Shop có ship COD không?')">Vận chuyển</button>
+                <button class="quick-reply-btn" onclick="handleQuickReply('Làm sao để chọn size giày?')">Tư vấn size</button>
+                <button class="quick-reply-btn" onclick="handleQuickReply('Địa chỉ shop ở đâu?')">Địa chỉ</button>
+                <button class="quick-reply-btn" onclick="handleQuickReply('Chính sách đổi trả thế nào?')">Đổi trả</button>
+            </div>
+            <div class="chat-footer">
+                <input type="text" id="chat-input" class="form-control form-control-sm" placeholder="Nhập câu hỏi...">
+                <button class="btn btn-dark btn-sm" onclick="sendChatMessage()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+        <div class="chat-trigger" onclick="toggleAIChat()">
+            <i class="fas fa-comment-dots"></i>
+            <span class="btn-tooltip">Liên hệ ngay với chúng tôi</span>
+        </div>
+    </div>
+
+    <!-- Social Buttons (Right) -->
+    <div class="floating-social-bar">
+        <a href="https://www.facebook.com/manhlee3065" target="_blank" class="social-btn facebook" title="Facebook">
+            <i class="fab fa-facebook-f"></i>
+            <span class="btn-tooltip">Liên hệ ngay với chúng tôi</span>
+        </a>
+        <a href="https://zalo.me/0345662169" target="_blank" class="social-btn zalo" title="Zalo">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/9/91/Icon_of_Zalo.svg" alt="Zalo" style="width: 35px;">
+            <span class="btn-tooltip">Liên hệ ngay với chúng tôi</span>
+        </a>
+        <a href="https://www.tiktok.com/vi-VN/" target="_blank" class="social-btn tiktok" title="TikTok">
+            <i class="fab fa-tiktok"></i>
+            <span class="btn-tooltip">Liên hệ ngay với chúng tôi</span>
+        </a>
+    </div>
 
     <!-- Modals Chính sách -->
     <!-- Modal Đổi trả -->
@@ -378,6 +439,11 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const products = getProducts();
+
+            // Render Flash Sale
+            renderFlashSale(products);
+            startFlashSaleTimer();
+
             // 1. Featured: 8 sản phẩm hot
             const featuredProducts = products.filter(p => p.isBestSeller || p.isNew).slice(0, 8);
             renderProducts('featured-products', featuredProducts);
