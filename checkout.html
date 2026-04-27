@@ -356,7 +356,7 @@
             }
         }
 
-        document.getElementById('checkout-form').addEventListener('submit', (e) => {
+        document.getElementById('checkout-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const customerInfo = {
                 name: document.getElementById('fullName').value,
@@ -366,10 +366,14 @@
             
             const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
             const note = document.getElementById('note').value;
-
-            saveOrder(customerInfo, paymentMethod, note);
-            alert('Đặt hàng thành công! Chúng tôi sẽ liên hệ với bạn sớm nhất.');
-            window.location.href = 'index.html';
+            
+            const success = await saveOrder(customerInfo, paymentMethod, note);
+            if (success) {
+                alert('Đặt hàng thành công! Chúng tôi sẽ liên hệ với bạn sớm nhất.');
+                window.location.href = 'index.html';
+            } else {
+                alert('Có lỗi xảy ra khi đặt hàng. Vui lòng thử lại.');
+            }
         });
     </script>
 

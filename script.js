@@ -716,7 +716,7 @@ function clearCart() {
     updateCartCount();
 }
 
-function saveOrder(customerInfo, paymentMethod, note) {
+async function saveOrder(customerInfo, paymentMethod, note) {
     const cart = getCart();
     // Chỉ lấy sản phẩm được chọn
     const selectedItems = cart.filter(item => item.selected);
@@ -724,7 +724,6 @@ function saveOrder(customerInfo, paymentMethod, note) {
 
     if (selectedItems.length === 0) return;
 
-    const orders = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
     const currentUser = getCurrentUser(); // Check for logged in user
 
     const newOrder = {
@@ -736,14 +735,22 @@ function saveOrder(customerInfo, paymentMethod, note) {
         items: selectedItems,
         total: selectedItems.reduce((sum, item) => sum + item.price * item.quantity, 0),
         status: 'Mới',
-        userEmail: currentUser ? currentUser.email : null // Link order to user
+        userEmail: currentUser ? currentUser.email : null,
+        timestamp: firebase.firestore.FieldValue.serverTimestamp() // Dùng thời gian server để chính xác hơn
     };
-    orders.unshift(newOrder); // Thêm vào đầu danh sách
-    localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-    
-    // Lưu lại các sản phẩm CHƯA chọn vào giỏ hàng (thay vì xóa hết)
-    saveCart(remainingItems);
-    updateCartCount();
+
+    try {
+        if (!db) throw new Error("Database chưa sẵn sàng");
+        await db.collection('orders').add(newOrder);
+        
+        // Lưu lại các sản phẩm CHƯA chọn vào giỏ hàng
+        saveCart(remainingItems);
+        updateCartCount();
+        return true;
+    } catch (error) {
+        console.error("Lỗi lưu đơn hàng:", error);
+        return false;
+    }
 }
 
 // --- RENDER FUNCTIONS ---
@@ -1452,9 +1459,14 @@ async function renderAdminDashboard() {
         productTable.innerHTML = html;
     }
 
-    // 2. Render Orders
+    // 2. Render Orders from Firebase - Lấy dữ liệu một lần cho toàn bộ Dashboard
+    let orders = [];
+    if (db) {
+        const snapshot = await db.collection('orders').orderBy('id', 'desc').get();
+        snapshot.forEach(doc => orders.push({ f_id: doc.id, ...doc.data() }));
+    }
+
     if (orderTable) {
-        const orders = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
         if (orders.length === 0) {
             orderTable.innerHTML = '<tr><td colspan="7" class="text-center">Chưa có đơn hàng nào.</td></tr>';
         } else {
@@ -1476,7 +1488,7 @@ async function renderAdminDashboard() {
                         <td>${formatPrice(order.total)} đ</td>
                         <td>${order.date}</td>
                         <td>
-                            <select class="form-select form-select-sm" onchange="updateOrderStatus(${order.id}, this.value)" style="min-width: 130px; border-color: #D4AF37;">
+                            <select class="form-select form-select-sm" onchange="updateOrderStatus('${order.f_id}', this.value)" style="min-width: 130px; border-color: #D4AF37;">
                                 <option value="Mới" ${order.status === 'Mới' ? 'selected' : ''}>Mới</option>
                                 <option value="Đang xác nhận" ${order.status === 'Đang xác nhận' ? 'selected' : ''}>Đang xác nhận</option>
                                 <option value="Đang giao" ${order.status === 'Đang giao' ? 'selected' : ''}>Đang giao</option>
@@ -1485,7 +1497,7 @@ async function renderAdminDashboard() {
                             </select>
                         </td>
                         <td>
-                            <button class="btn btn-sm ${deleteBtnClass}" onclick="deleteOrder(${order.id})" ${deleteDisabled}><i class="fas fa-trash"></i></button>
+                            <button class="btn btn-sm ${deleteBtnClass}" onclick="deleteOrder('${order.f_id}')" ${deleteDisabled}><i class="fas fa-trash"></i></button>
                         </td>
                     </tr>
                 `;
@@ -1502,7 +1514,6 @@ async function renderAdminDashboard() {
     const totalSoldEl = document.getElementById('total-sold-products');
     
     if(totalOrdersEl) {
-        const orders = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
         totalOrdersEl.innerText = orders.length;
         
         // --- CẤU HÌNH NGÀY BẮT ĐẦU TÍNH: 21-04-2026 ---
@@ -1609,14 +1620,12 @@ function getRevenueByDate(orders, dateStr) {
     }).reduce((sum, o) => sum + o.total, 0);
 }
 
-function updateOrderStatus(orderId, newStatus) {
-    const orders = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
-    const orderIndex = orders.findIndex(o => o.id === orderId);
-    if (orderIndex !== -1) {
-        orders[orderIndex].status = newStatus;
-        localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-        renderAdminDashboard(); 
-    }
+async function updateOrderStatus(fireId, newStatus) {
+    try {
+        await db.collection('orders').doc(fireId).update({ status: newStatus });
+        showToast("Đã cập nhật trạng thái đơn hàng");
+        renderAdminDashboard();
+    } catch (e) { alert("Lỗi: " + e.message); }
 }
 
 // --- ADMIN: ADD PRODUCT ---
@@ -1692,23 +1701,14 @@ function updateProduct(productId) {
     }
 }
 
-function deleteOrder(orderId) {
+async function deleteOrder(fireId) {
     if (!confirm('Bạn có chắc chắn muốn xóa đơn hàng này không? Hành động này không thể hoàn tác.')) return;
 
-    let orders = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
-    const orderIndex = orders.findIndex(o => o.id === orderId);
-
-    if (orderIndex !== -1) {
-        if (orders[orderIndex].status !== 'Hủy') {
-            alert('Chỉ được xóa đơn hàng đã Hủy!');
-            return;
-        }
-        
-        orders.splice(orderIndex, 1);
-        localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+    try {
+        await db.collection('orders').doc(fireId).delete();
+        showToast("Đã xóa đơn hàng");
         renderAdminDashboard();
-        alert('Đã xóa đơn hàng thành công.');
-    }
+    } catch (e) { alert("Lỗi xóa: " + e.message); }
 }
 
 // Kiểm tra và hiển thị Toast sau khi chuyển trang (ví dụ sau khi logout)
@@ -1718,7 +1718,7 @@ if (showLogoutToast === 'true') {
     localStorage.removeItem('showLogoutToast');
 }
 
-function renderMyOrders() {
+async function renderMyOrders() {
     const container = document.getElementById('my-orders-container');
     if (!container) return;
 
@@ -1728,8 +1728,9 @@ function renderMyOrders() {
         return;
     }
 
-    const allOrders = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
-    const myOrders = allOrders.filter(order => order.userEmail === currentUser.email);
+    const snapshot = await db.collection('orders').where('userEmail', '==', currentUser.email).get();
+    const myOrders = [];
+    snapshot.forEach(doc => myOrders.push(doc.data()));
 
     if (myOrders.length === 0) {
         container.innerHTML = '<p class="text-center">Bạn chưa có đơn hàng nào.</p>';
@@ -1877,6 +1878,7 @@ async function renderUsersTable() {
     try {
         // Đợi Firebase Auth sẵn sàng nếu cần
         const currentAuthUser = auth.currentUser;
+        const isMainAdmin = currentAuthUser && currentAuthUser.email === 'admin@gmail.com';
         const snapshot = await db.collection('users').get();
         if (snapshot.empty) {
             usersTableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Chưa có người dùng nào đăng ký.</td></tr>';
@@ -1887,7 +1889,12 @@ async function renderUsersTable() {
         snapshot.forEach(doc => {
             const user = doc.data();
             const uid = doc.id;
-            const isCurrentAdmin = (currentAuthUser && uid === currentAuthUser.uid) || user.email === 'admin@gmail.com'; 
+            // Không được tự sửa quyền của chính mình hoặc sửa quyền của Admin chính
+            const isTargetMainAdmin = user.email === 'admin@gmail.com';
+            const isSelf = currentAuthUser && uid === currentAuthUser.uid;
+
+            // Chỉ Admin chính mới có quyền nhấn nút, và không được tự sửa chính mình
+            const canManage = isMainAdmin && !isSelf && !isTargetMainAdmin;
 
             html += `
                 <tr>
@@ -1898,10 +1905,10 @@ async function renderUsersTable() {
                         <span class="badge bg-${user.role === 'admin' ? 'danger' : 'secondary'}">${user.role}</span>
                     </td>
                     <td>
-                        <button class="btn btn-sm btn-outline-primary me-2" onclick="openUserManagementModal('${uid}', '${user.name}', '${user.email}', '${user.role}')" ${isCurrentAdmin ? 'disabled' : ''}>
+                        <button class="btn btn-sm btn-outline-primary me-2" onclick="openUserManagementModal('${uid}', '${user.name}', '${user.email}', '${user.role}')" ${!canManage ? 'disabled' : ''}>
                             <i class="fas fa-user-shield"></i> Quyền
                         </button>
-                        <button class="btn btn-sm btn-outline-danger" onclick="deleteUserAccount('${uid}')" ${isCurrentAdmin ? 'disabled' : ''}>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteUserAccount('${uid}')" ${!canManage ? 'disabled' : ''}>
                             <i class="fas fa-trash"></i> Xóa
                         </button>
                     </td>
@@ -1928,23 +1935,27 @@ function openUserManagementModal(uid, name, email, role) {
     document.getElementById('modal-user-email').innerText = email;
     document.getElementById('modal-user-role').value = role;
 
+    const isMainAdmin = auth.currentUser && auth.currentUser.email === 'admin@gmail.com';
+
     const deleteBtn = document.getElementById('modal-delete-user-btn');
     deleteBtn.onclick = () => deleteUserAccount(uid);
-    deleteBtn.disabled = (uid === auth.currentUser.uid); // Disable delete for current admin
+    deleteBtn.disabled = !isMainAdmin || (uid === auth.currentUser.uid); 
 
     const saveBtn = document.getElementById('modal-save-user-btn');
     saveBtn.onclick = () => toggleAdminRole(uid, document.getElementById('modal-user-role').value);
-    saveBtn.disabled = (uid === auth.currentUser.uid); // Disable role change for current admin
+    saveBtn.disabled = !isMainAdmin || (uid === auth.currentUser.uid);
 
     const modal = new bootstrap.Modal(modalEl);
     modal.show();
 }
 
 async function toggleAdminRole(uid, newRole) {
-    if (uid === auth.currentUser.uid) {
-        alert('Không thể thay đổi vai trò của tài khoản admin hiện tại.');
+    const isMainAdmin = auth.currentUser && auth.currentUser.email === 'admin@gmail.com';
+    if (!isMainAdmin) {
+        alert('Chỉ Admin chính mới có quyền thực hiện hành động này.');
         return;
     }
+
     if (!confirm(`Bạn có chắc chắn muốn thay đổi vai trò của người dùng này thành "${newRole}"?`)) return;
     try {
         await db.collection('users').doc(uid).update({ role: newRole });
@@ -1959,10 +1970,12 @@ async function toggleAdminRole(uid, newRole) {
 }
 
 async function deleteUserAccount(uid) {
-    if (uid === auth.currentUser.uid) {
-        alert('Không thể xóa tài khoản admin hiện tại.');
+    const isMainAdmin = auth.currentUser && auth.currentUser.email === 'admin@gmail.com';
+    if (!isMainAdmin) {
+        alert('Chỉ Admin chính mới có quyền thực hiện hành động này.');
         return;
     }
+
     if (!confirm('Bạn có chắc chắn muốn xóa tài khoản người dùng này? Hành động này không thể hoàn tác.')) return;
     try {
         // Note: Client-side deletion only removes Firestore record. Actual Firebase Auth user deletion requires Admin SDK.

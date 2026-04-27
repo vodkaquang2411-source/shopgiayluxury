@@ -83,8 +83,8 @@
         <hr>
         <div class="dropdown">
             <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
-                <img src="https://ui-avatars.com/api/?name=Admin+Quang&background=D4AF37&color=fff" alt="" width="32" height="32" class="rounded-circle me-2">
-                <strong>Admin Quang</strong>
+                <img id="admin-avatar" src="https://ui-avatars.com/api/?name=Admin&background=D4AF37&color=fff" alt="" width="32" height="32" class="rounded-circle me-2">
+                <strong id="admin-name">Admin</strong>
             </a>
             <ul class="dropdown-menu dropdown-menu-dark text-small shadow" aria-labelledby="dropdownUser1">
                 <li><a class="dropdown-item" href="index.html">Về Trang Chủ</a></li>
@@ -394,6 +394,11 @@
             window.location.href = 'login.html';
             return;
         }
+        
+        // Cập nhật thông tin hiển thị của admin đang đăng nhập
+        document.getElementById('admin-name').innerText = user.name;
+        document.getElementById('admin-avatar').src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=D4AF37&color=fff`;
+
         renderAdminDashboard();
         showTab('dashboard'); // Mặc định hiển thị Tổng quan
     });
