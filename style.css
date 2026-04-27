@@ -35,7 +35,7 @@ body { /* Reset default margin */
     position: fixed;
     top: 0;
     width: 100%;
-    background-color: rgba(0, 0, 0, 0.95) !important;
+    background-color: transparent !important; /* Để các tầng tự quản lý màu nền */
     backdrop-filter: blur(10px);
     box-shadow: 0 2px 15px rgba(0,0,0,0.5);
     padding: 0 !important;
@@ -47,7 +47,10 @@ body { /* Reset default margin */
 
 .header-top {
     padding: 8px 0; /* Thu nhỏ tầng 1 */
-    border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+    /* Xanh Sapphire chuyển màu có chiều sâu, tạo cảm giác cao cấp */
+    background: linear-gradient(135deg, #001a33 0%, #004080 50%, #001a33 100%) !important;
+    border-bottom: 2px solid var(--color-gold);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); /* Thêm bóng đổ nhẹ cho tầng 1 */
 }
 
 .header-bottom {
@@ -79,19 +82,19 @@ body { /* Reset default margin */
 
 .search-input-luxury {
     width: 100%;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(212, 175, 55, 0.5);
+    background: rgba(255, 255, 255, 0.1); /* Nền kính mờ trong suốt */
+    border: 1px solid rgba(212, 175, 55, 0.3);
     border-radius: 25px;
     padding: 8px 20px 8px 45px;
-    color: #fff;
+    color: #ffffff; /* Chữ trắng rõ nét */
     outline: none;
     transition: all 0.3s;
 }
 
 .search-input-luxury:focus {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.2);
     border-color: var(--color-gold);
-    box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+    box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
 }
 
 .search-icon {
@@ -99,8 +102,12 @@ body { /* Reset default margin */
     left: 15px;
     top: 50%;
     transform: translateY(-50%);
-    color: #ffffff; /* Đổi icon tìm kiếm sang màu trắng */
+    color: var(--color-gold); /* Icon tìm kiếm màu vàng Gold để bắt mắt */
     cursor: pointer;
+}
+
+.search-input-luxury::placeholder {
+    color: rgba(255, 255, 255, 0.7); /* Màu chữ gợi ý trắng mờ */
 }
 
 .nav-link {
@@ -135,7 +142,7 @@ body { /* Reset default margin */
 }
 
 .nav-icon-btn {
-    color: #ffffff !important; /* Đổi icon tài khoản/giỏ hàng sang màu trắng */
+    color: #ffffff !important; /* Icon tài khoản/giỏ hàng chuyển sang màu trắng để tinh tế hơn */
     margin-left: 15px;
     transition: color 0.3s;
     display: flex !important;
@@ -149,7 +156,11 @@ body { /* Reset default margin */
 }
 
 .nav-icon-btn i {
-    color: #ffffff !important; /* Đảm bảo icon bên trong cũng màu trắng */
+    color: #ffffff !important;
+}
+
+.nav-icon-btn:hover i {
+    color: var(--color-gold) !important; /* Hover vào mới hiện màu vàng Gold */
 }
 
 /* Hiệu ứng rung cho giỏ hàng */
