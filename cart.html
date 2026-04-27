@@ -68,13 +68,13 @@
             <a href="products.html" class="btn-back-link"><i class="fas fa-arrow-left me-2"></i>Tiếp tục mua sắm</a>
         </div>
 
-        <h2 class="text-center mb-4">Giỏ Hàng Của Bạn</h2>
-        <div class="content-section">
+        <h1 class="text-center mb-5 fw-bold text-uppercase" style="letter-spacing: 2px;">Giỏ Hàng Của Bạn</h1>
+        <div class="cart-luxury-container">
             <div id="cart-items-container">
                 <!-- Cart items will be rendered here -->
             </div>
-            <div class="text-end mt-4">
-                <h3>Tổng cộng: <span id="cart-total">0</span> VND</h3>
+            <div class="text-end mt-5 cart-total-box">
+                <h2 class="fw-bold" style="color: #555;">Tổng thanh toán: <span id="cart-total" class="ms-3">0</span> <small class="text-muted" style="font-size: 1rem;">VND</small></h2>
                 <button type="button" id="btn-order" class="btn btn-luxury btn-lg mt-3" onclick="proceedToCheckout()">Tiến Hành Đặt Hàng</button>
             </div>
         </div>
@@ -229,6 +229,11 @@
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
     <script src="script.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {

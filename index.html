@@ -9,9 +9,19 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" />
+    <!-- AOS Library CSS -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body class="page-with-fixed-header">
+
+    <!-- LUXURY PRELOADER -->
+    <div id="preloader">
+        <div class="loader-content">
+            <img src="img/logo.png" onerror="this.src='img/logo.jpg'" alt="Luxury Shoes">
+            <div class="loader-line"></div>
+        </div>
+    </div>
 
     <!-- 1. HEADER (NAVBAR) -->
     <nav class="navbar navbar-dark fixed-top">
@@ -57,6 +67,7 @@
                 <ul class="nav justify-content-center">
                     <li class="nav-item"><a class="nav-link active" href="index.html">Trang Chủ</a></li>
                     <li class="nav-item"><a class="nav-link" href="products.html">Sản Phẩm</a></li>
+                    <li class="nav-item"><a class="nav-link" href="news.html">Tin Tức</a></li>
                     <li class="nav-item"><a class="nav-link" href="index.html#intro">Giới Thiệu</a></li>
                     <li class="nav-item"><a class="nav-link" href="#footer">Liên Hệ</a></li>
                 </ul>
@@ -65,16 +76,113 @@
     </nav>
 
     <!-- 2. BANNER CHÍNH (HERO) -->
-    <header class="hero-section">
-        <div class="hero-content">
-            <h1 class="hero-title">Bộ Sưu Tập Mới 2026</h1>
-            <p class="hero-subtitle">Sang trọng - Đẳng cấp - Tinh tế</p>
-            <a href="products.html?status=new" class="btn btn-luxury">Mua Ngay</a>
+    <header id="heroCarousel" class="carousel slide carousel-fade hero-section" data-bs-ride="carousel" data-bs-pause="false">
+        <!-- Indicators (Các dấu chấm dưới slide) -->
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
         </div>
+
+        <div class="carousel-inner">
+            <!-- Slide 1 -->
+            <div class="carousel-item active" data-bs-interval="5000">
+                <div class="hero-slide" style="background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1556906781-9a412961c28c?q=80&w=2070&auto=format&fit=crop');">
+                    <div class="hero-content">
+                        <h1 class="hero-title">Bộ Sưu Tập Mới 2026</h1>
+                        <p class="hero-subtitle">Sang trọng - Đẳng cấp - Tinh tế</p>
+                        <p class="hero-promo-text">🔥 Sale đến 50% - Số lượng có hạn</p>
+                        <a href="products.html?status=new" class="btn btn-luxury">Mua Ngay</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Slide 2 -->
+            <div class="carousel-item" data-bs-interval="5000">
+                <div class="hero-slide" style="background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=2070&auto=format&fit=crop');">
+                    <div class="hero-content">
+                        <h1 class="hero-title">Phong Cách Thể Thao</h1>
+                        <p class="hero-subtitle">Năng động - Bứt phá - Hiện đại</p>
+                        <p class="hero-promo-text">✨ Thiết kế mới nhất từ các thương hiệu lớn</p>
+                        <a href="products.html?type=sneaker" class="btn btn-luxury">Khám Phá</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Slide 3 -->
+            <div class="carousel-item" data-bs-interval="5000">
+                <div class="hero-slide" style="background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1549298916-b41d501d3772?q=80&w=2070&auto=format&fit=crop');">
+                    <div class="hero-content">
+                        <h1 class="hero-title">Đẳng Cấp Quý Ông</h1>
+                        <p class="hero-subtitle">Lịch lãm trong từng bước chân</p>
+                        <p class="hero-promo-text">👑 Chất liệu da cao cấp nhập khẩu</p>
+                        <a href="products.html?type=tay" class="btn btn-luxury">Xem Ngay</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Nút điều hướng Trái/Phải (Dễ dàng kiểm tra slide) -->
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
     </header>
 
+    <!-- SECTION: WHY CHOOSE US (Gộp Card & Trang trí lại) -->
+    <section class="py-5" data-aos="fade-up" style="background: transparent;">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-3 col-6">
+                    <div class="wcu-box text-center">
+                        <div class="wcu-icon"><i class="fas fa-shipping-fast wcu-icon-1"></i></div>
+                        <h6 class="fw-bold mt-2">Giao Hàng Nhanh</h6>
+                        <p class="small text-muted mb-0">Nhận hàng trong 2-3 ngày</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="wcu-box text-center">
+                        <div class="wcu-icon"><i class="fas fa-check-double wcu-icon-2"></i></div>
+                        <h6 class="fw-bold mt-2">Hàng Chính Hãng</h6>
+                        <p class="small text-muted mb-0">Cam kết 100% Authentic</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="wcu-box text-center">
+                        <div class="wcu-icon"><i class="fas fa-undo-alt wcu-icon-3"></i></div>
+                        <h6 class="fw-bold mt-2">Đổi Trả Dễ Dàng</h6>
+                        <p class="small text-muted mb-0">7 ngày đổi trả miễn phí</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="wcu-box text-center">
+                        <div class="wcu-icon"><i class="fas fa-headset wcu-icon-4"></i></div>
+                        <h6 class="fw-bold mt-2">Hỗ Trợ 24/7</h6>
+                        <p class="small text-muted mb-0">Tư vấn tận tâm, chu đáo</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION: PARTNER BRANDS -->
+    <section class="py-4 border-top border-bottom bg-white">
+        <div class="container">
+            <div class="row align-items-center justify-content-center g-5 text-center">
+                <div class="col-4 col-md-2 brand-item"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a6/Logo_NIKE.svg" alt="Nike"></div>
+                <div class="col-4 col-md-2 brand-item"><img src="https://upload.wikimedia.org/wikipedia/commons/2/20/Adidas_Logo.svg" alt="Adidas"></div>
+                <div class="col-4 col-md-2 brand-item"><img src="https://raw.githubusercontent.com/simple-icons/simple-icons/develop/icons/puma.svg" alt="Puma" style="height: 40px; width: auto;"></div>
+                <div class="col-4 col-md-2 brand-item"><img src="https://upload.wikimedia.org/wikipedia/commons/3/30/Converse_logo.svg" alt="Converse"></div>
+                <div class="col-4 col-md-2 brand-item"><img src="https://upload.wikimedia.org/wikipedia/commons/9/91/Vans-logo.svg" alt="Vans"></div>
+                <div class="col-4 col-md-2 brand-item"><img src="https://upload.wikimedia.org/wikipedia/commons/c/c5/Gucci_logo.svg" alt="Gucci"></div>
+            </div>
+        </div>
+    </section>
+
     <!-- FLASH SALE SECTION -->
-    <section class="flash-sale-section">
+    <section class="flash-sale-section" data-aos="fade-up">
         <div class="container flash-sale-container"> <!-- Thêm class bo tròn phông nền -->
             <div class="d-flex flex-column align-items-center mb-4">
                 <h2 class="flash-sale-title"><i class="fas fa-bolt flash-sale-icon"></i> FLASH SALE</h2>
@@ -98,10 +206,63 @@
         </div>
     </section>
 
+    <!-- SECTION: LUXURY MEMBERSHIP (Đã di chuyển xuống dưới Flash Sale) -->
+    <section class="py-5" data-aos="zoom-in">
+        <div class="container">
+            <div class="luxury-membership-card text-center text-md-start">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h2 class="display-5 fw-bold text-gold-luxury mb-3">GIA NHẬP LUXURY CLUB</h2>
+                        <p class="lead mb-4">Đăng ký thành viên để nhận ngay ưu đãi 10% cho đơn hàng đầu tiên và đặc quyền chăm sóc giày miễn phí trọn đời.</p>
+                        <div class="d-flex flex-wrap gap-4 justify-content-center justify-content-md-start">
+                            <div class="d-flex align-items-center"><i class="fas fa-crown text-gold me-2"></i>Ưu tiên hàng mới</div>
+                            <div class="d-flex align-items-center"><i class="fas fa-gem text-gold me-2"></i>Quà tặng sinh nhật</div>
+                            <div class="d-flex align-items-center"><i class="fas fa-shipping-fast text-gold me-2"></i>Free ship mọi đơn</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mt-4 mt-md-0">
+                        <a href="register.html" class="btn btn-luxury btn-lg rounded-pill px-5 shadow-lg">ĐĂNG KÝ NGAY</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- KHỐI SẢN PHẨM TỔNG HỢP (NỐI LIỀN) -->
-    <div class="container py-5">
+    <div class="container py-5 category-bg-4k" data-aos="fade-up" style="margin-top: 0 !important;">
+        <!-- TÌNH TRẠNG -->
+        <div class="text-center mb-4">
+            <h2 class="category-section-title">Tình Trạng</h2>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <a href="products.html?status=new" class="category-link">
+                    <div class="category-item cat-new rounded shadow-sm">
+                        <h3>
+                            <i class="fas fa-gem category-status-icon icon-new"></i>
+                            <span>Hàng Mới</span>
+                        </h3>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="products.html?status=bestseller" class="category-link">
+                    <div class="category-item cat-hot rounded shadow-sm">
+                        <h3><i class="fas fa-fire-alt category-status-icon icon-hot"></i><span>Bán Chạy</span></h3>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="products.html?status=sale" class="category-link">
+                    <div class="category-item cat-sale rounded shadow-sm">
+                        <h3><i class="fas fa-percentage category-status-icon icon-sale"></i><span>Siêu Sale</span></h3>
+                    </div>
+                </a>
+            </div>
+        </div>
+
         <!-- 4. DANH MỤC SẢN PHẨM -->
-        <div class="text-center mb-2">
+        <div class="text-center mt-5 mb-4">
             <h2 class="category-section-title">Danh Mục Sản Phẩm</h2>
         </div>
         <div class="row g-4">
@@ -144,87 +305,135 @@
             <h2 class="category-section-title">Sản Phẩm Nổi Bật</h2>
         </div>
         <div id="featured-products" class="row"></div>
-
-        <!-- TÌNH TRẠNG -->
-        <div class="text-center mt-5 pt-4 mb-2">
-            <h2 class="category-section-title">Tình Trạng</h2>
-        </div>
-        <div class="row g-3">
-            <div class="col-md-4">
-                <a href="products.html?status=new" class="category-link"><div class="category-item cat-new rounded shadow-sm"><h3>Hàng Mới</h3></div></a>
-            </div>
-            <div class="col-md-4">
-                <a href="products.html?status=bestseller" class="category-link"><div class="category-item cat-hot rounded shadow-sm"><h3>Bán Chạy</h3></div></a>
-            </div>
-            <div class="col-md-4">
-                <a href="products.html?status=sale" class="category-link"><div class="category-item cat-sale rounded shadow-sm"><h3>Siêu Sale</h3></div></a>
-            </div>
-        </div>
-
-        <!-- 5. SẢN PHẨM BÁN CHẠY (Slider) -->
-        <div class="text-center mt-5 pt-4 mb-2">
-            <h2 class="category-section-title">Best Sellers</h2>
-        </div>
-        <div id="bestseller-slider" class="scrolling-wrapper row flex-nowrap pb-4 pt-2"></div>
     </div>
 
     <!-- 6. GIỚI THIỆU THƯƠNG HIỆU -->
-    <section class="py-5" id="intro">
-        <div class="container text-center" style="max-width: 800px;">
-            <h3 class="mb-4 text-gold fw-bold">TINH HOA CHẾ TÁC & PHONG CÁCH VƯỢT THỜI GIAN</h3>
+    <section class="py-5" id="intro" data-aos="fade-up">
+        <div class="gold-dust-container"></div>
+        <div class="container text-center" style="max-width: 900px;">
+            <h3 class="mb-4 fw-bold shimmer-gold">TINH HOA CHẾ TÁC & PHONG CÁCH VƯỢT THỜI GIAN</h3>
             <p class="lead text-secondary">
                 Chúng tôi mang đến những đôi giày cao cấp với chất lượng hàng đầu, thiết kế tinh xảo và sự thoải mái tuyệt đối. 
-                <br><span class="text-gold-luxury fs-4">LUXURY SHOES</span> - Nơi khẳng định đẳng cấp quý ông và sự quyến rũ của phái đẹp.
+                Tận hưởng sự hoàn mỹ trong từng chi tiết - nơi kỹ nghệ truyền thống hòa quyện cùng xu hướng thời đại để tạo nên những bước đi đầy tự tin và kiêu hãnh.
+                <br><br>
+                Mỗi đôi giày tại cửa hàng không chỉ là phụ kiện thời trang, mà còn là người bạn đồng hành trên con đường chinh phục thành công. Hãy để 
+                <span class="text-gold-luxury fs-2">LUXURY SHOES</span> 
+                khẳng định đẳng cấp quý ông và tôn vinh nét quyến rũ, thanh lịch của phái đẹp trong mọi khoảnh khắc.
             </p>
             <img src="img/logo.png" onerror="this.onerror=null; this.src='img/logo.jpg'" alt="Signature">
         </div>
     </section>
 
-    <!-- Policy Section (Moved here) -->
-    <div class="container py-4 policy-section-wrapper">
-        <div class="row g-4 text-center">
-            <div class="col-lg-3 col-6">
-                <div class="policy-box">
-                    <i class="fas fa-check-circle policy-icon-authentic"></i>
-                    <h6 class="fw-bold text-uppercase">Chính hãng 100%</h6>
-                    <small class="text-muted">Giày Adidas, Nike US, UK, JP</small>
-                </div>
-            </div>
-            <div class="col-lg-3 col-6">
-                <div class="policy-box">
-                    <i class="fas fa-sync-alt policy-icon-return"></i>
-                    <h6 class="fw-bold text-uppercase">Đổi trả nhanh chóng</h6>
-                    <small class="text-muted">Đổi hàng miễn phí 7 ngày</small>
-                </div>
-            </div>
-            <div class="col-lg-3 col-6">
-                <div class="policy-box">
-                    <i class="fas fa-fire policy-icon-sale"></i>
-                    <h6 class="fw-bold text-uppercase">Sale khủng</h6>
-                    <small class="text-muted">Đa dạng mẫu mã, giá rẻ nhất</small>
-                </div>
-            </div>
-            <div class="col-lg-3 col-6">
-                <div class="policy-box">
-                    <i class="fas fa-laptop policy-icon-online"></i>
-                    <h6 class="fw-bold text-uppercase">Đặt hàng Online</h6>
-                    <small class="text-muted">Tư vấn chuyên nghiệp, chuẩn size</small>
+    <!-- 7. LOOKBOOK / VIDEO STORY -->
+    <section class="py-5" data-aos="fade-up">
+        <div class="container">
+            <div class="lookbook-video-box">
+                <!-- Sử dụng video placeholder sang trọng -->
+                <video autoplay muted loop playsinline>
+                    <source src="https://assets.mixkit.co/videos/preview/mixkit-fashion-model-showing-luxury-shoes-42353-large.mp4" type="video/mp4">
+                </video>
+                <div class="lookbook-overlay">
+                    <div class="max-width: 400px;">
+                        <h2 class="display-5 fw-bold text-gold-luxury mb-3">TÂM ĐIỂM<br>ÁNH NHÌN</h2>
+                        <p class="mb-4">Khám phá câu chuyện đằng sau những đường kim mũi chỉ tạo nên đôi giày hoàn hảo.</p>
+                        <a href="products.html" class="btn btn-outline-light rounded-pill px-5">XEM LOOKBOOK</a>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 
-    <!-- 7. HÌNH ẢNH THỰC TẾ (Lifestyle) -->
-    <section class="py-5">
+    <!-- SECTION: LUXURY SERVICES (NEW) -->
+    <section class="py-5" data-aos="fade-up">
         <div class="container">
-            <h4 class="text-center fw-bold text-uppercase lifestyle-title">Khách Hàng Của Chúng Tôi</h4>
-            <div class="row g-2">
+            <div class="text-center mb-5">
+                <h2 class="category-section-title">Dịch Vụ Độc Quyền</h2>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="service-luxury-card">
+                        <div class="service-icon"><i class="fas fa-magic"></i></div>
+                        <h4>Shoe Spa & Clean</h4>
+                        <p>Dịch vụ vệ sinh chuyên sâu, phục hồi màu da và làm mới đế giày bằng công nghệ tiên tiến nhất.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="service-luxury-card active">
+                        <div class="service-icon"><i class="fas fa-shuttle-van"></i></div>
+                        <h4>Door-to-Door Delivery</h4>
+                        <p>Giao hàng tận nơi hỏa tốc. Kiểm tra và thử giày ngay tại nhà trước khi quyết định thanh toán.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="service-luxury-card">
+                        <div class="service-icon"><i class="fas fa-gem"></i></div>
+                        <h4>Lifetime Warranty</h4>
+                        <p>Bảo hành keo chỉ trọn đời và đặc quyền đổi mới phụ kiện dây giày, lót giày hoàn toàn miễn phí.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION: CUSTOMER EXPERIENCE (MERGED) -->
+    <section class="py-5 bg-light" data-aos="fade-up">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="lifestyle-title text-uppercase">Khách Hàng & Trải Nghiệm</h2>
+                <div class="title-underline mx-auto"></div>
+            </div>
+            
+            <!-- Phản hồi khách hàng -->
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="review-card">
+                        <div class="stars mb-2"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <p class="review-text small">"Giày đi rất êm chân, form chuẩn. Shop đóng gói cực kỳ cẩn thận và giao hàng siêu nhanh!"</p>
+                        <h6 class="fw-bold mb-0">Quốc Cường</h6>
+                        <small class="text-muted">Khách hàng tại Hải Phòng</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="review-card">
+                        <div class="stars mb-2"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <p class="review-text small">"Hàng Authentic chuẩn 100%, mình đã check kỹ. Sẽ tiếp tục ủng hộ shop trong tương lai."</p>
+                        <h6 class="fw-bold mb-0">Minh Tú</h6>
+                        <small class="text-muted">Khách hàng tại Hà Nội</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="review-card">
+                        <div class="stars mb-2"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div>
+                        <p class="review-text small">"Nhân viên tư vấn size rất nhiệt tình. Giày đẹp và sang trọng, rất đáng tiền mua."</p>
+                        <h6 class="fw-bold mb-0">Hoàng Nam</h6>
+                        <small class="text-muted">Khách hàng tại ĐỒ SƠN</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thư viện hình ảnh thực tế -->
+            <div class="text-center mt-5 mb-4">
+                <h5 class="fw-bold text-gold"><i class="fas fa-camera-retro me-2"></i>Hình Ảnh Thực Tế</h5>
+            </div>
+            <div class="row g-2 px-md-5">
                 <div class="col-md-4 col-6"><img src="img/cacmaugiay/giaynu-mau.jpg" class="lifestyle-img" alt="Lifestyle 1"></div>
                 <div class="col-md-4 col-6"><img src="https://images.unsplash.com/photo-1460353581641-37baddab0fa2?auto=format&fit=crop&w=600&q=60" class="lifestyle-img" alt="Lifestyle 2"></div>
                 <div class="col-md-4 col-6"><img src="https://images.unsplash.com/photo-1512374382149-233c42b6a83b?auto=format&fit=crop&w=600&q=60" class="lifestyle-img" alt="Lifestyle 3"></div>
                 <div class="col-md-4 col-6"><img src="https://images.unsplash.com/photo-1491553895911-0055eca6402d?auto=format&fit=crop&w=600&q=60" class="lifestyle-img" alt="Lifestyle 4"></div>
                 <div class="col-md-4 col-6"><img src="https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=600&q=60" class="lifestyle-img" alt="Lifestyle 5"></div>
                 <div class="col-md-4 col-6"><img src="https://images.unsplash.com/photo-1607522370275-f14206abe5d3?auto=format&fit=crop&w=600&q=60" class="lifestyle-img" alt="Lifestyle 6"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION: RECENTLY VIEWED (NEW) -->
+    <section id="recently-viewed-section" class="recently-viewed-section d-none" data-aos="fade-up">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="category-section-title">Sản Phẩm Bạn Đã Xem</h2>
+            </div>
+            <div id="recently-viewed-products" class="row g-4 justify-content-center">
+                <!-- Rendered by JS -->
             </div>
         </div>
     </section>
@@ -238,6 +447,56 @@
                 <input type="email" class="newsletter-input me-2" placeholder="Nhập email của bạn..." required>
                 <button type="submit" class="btn btn-dark rounded-0 px-4">ĐĂNG KÝ</button>
             </form>
+        </div>
+    </section>
+
+    <!-- 8.5 SECTION: BLOG / TIN TỨC -->
+    <section class="py-5 bg-white" data-aos="fade-up">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="category-section-title">TIN TỨC & XU HƯỚNG</h2>
+            </div>
+            <div class="row g-4">
+                <!-- Bài viết 1 -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="blog-card">
+                        <div class="blog-img-wrapper">
+                            <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=600&auto=format&fit=crop" alt="Top sneaker 2026">
+                        </div>
+                        <div class="blog-content">
+                            <h5 class="blog-title">Top sneaker hot 2026</h5>
+                            <p class="blog-excerpt">Khám phá những mẫu giày đang làm mưa làm gió và định hình xu hướng thời đại trong năm 2026.</p>
+                            <a href="news.html" class="btn-blog-link">Xem thêm <i class="fas fa-arrow-right ms-1"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <!-- Bài viết 2 -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="blog-card">
+                        <div class="blog-img-wrapper">
+                            <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?q=80&w=600&auto=format&fit=crop" alt="Cách chọn size">
+                        </div>
+                        <div class="blog-content">
+                            <h5 class="blog-title">Cách chọn size giày chuẩn</h5>
+                            <p class="blog-excerpt">Bí quyết đo chân và chọn size giày chính xác 100% giúp bạn tự tin mua sắm online không lo đổi trả.</p>
+                            <a href="news.html" class="btn-blog-link">Xem thêm <i class="fas fa-arrow-right ms-1"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <!-- Bài viết 3 -->
+                <div class="col-lg-4 col-md-12">
+                    <div class="blog-card">
+                        <div class="blog-img-wrapper">
+                            <img src="https://images.unsplash.com/photo-1552346154-21d32810aba3?q=80&w=600&auto=format&fit=crop" alt="Phối đồ sneaker">
+                        </div>
+                        <div class="blog-content">
+                            <h5 class="blog-title">Phối đồ với sneaker nam</h5>
+                            <p class="blog-excerpt">Gợi ý những phong cách mix-match từ lịch lãm đến năng động dành riêng cho các tín đồ sneaker.</p>
+                            <a href="news.html" class="btn-blog-link">Xem thêm <i class="fas fa-arrow-right ms-1"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -435,6 +694,16 @@
         </div>
     </div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <!-- AOS Library JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 1000, once: true });
+    </script>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
     <script src="script.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -448,40 +717,10 @@
             const featuredProducts = products.filter(p => p.isBestSeller || p.isNew).slice(0, 8);
             renderProducts('featured-products', featuredProducts);
 
-            // 2. Slider Bestseller: Sản phẩm bán chạy khác
-            const container = document.getElementById('bestseller-slider');
-            if (container) {
-                const bestSellers = products.filter(p => p.isBestSeller).slice(0, 8);
-                container.innerHTML = bestSellers.map(product => {
-                    // Logic hiển thị giá giảm cho Best Sellers
-                    let priceHtml = `<span class="text-danger fw-bold">${formatPrice(product.price)} đ</span>`;
-                    if(product.sale_price && product.sale_price < product.price) {
-                        priceHtml = `
-                            <div class="d-flex justify-content-center align-items-center gap-2">
-                                <span class="text-danger fw-bold">${formatPrice(product.sale_price)} đ</span>
-                                <span class="text-muted text-decoration-line-through small">${formatPrice(product.price)} đ</span>
-                            </div>
-                        `;
-                    }
-                    return `
-                        <div class="col-10 col-md-3">
-                            <div class="card h-100">
-                                <a href="product-detail.html?id=${product.id}"><img src="${product.image}" class="card-img-top" alt="${product.name}" onerror="this.onerror=null; this.src='img/logo.jpg'"></a>
-                                <div class="card-body p-2">
-                                    <h6 class="card-title text-truncate">${product.name}</h6>
-                                    ${priceHtml}
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-
             // 3. Cập nhật UI
             updateAuthUI();
             updateCartCount();
         });
     </script>
 </body>
-
 </html>

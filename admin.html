@@ -74,6 +74,11 @@
                     <i class="fas fa-th-list me-2"></i> Danh Mục
                 </a>
             </li>
+            <li>
+                <a href="#" class="nav-link" onclick="showTab('reviews')">
+                    <i class="fas fa-star me-2"></i> Đánh Giá
+                </a>
+            </li>
         </ul>
         <hr>
         <div class="dropdown">
@@ -93,14 +98,64 @@
     <div class="flex-grow-1 p-4 bg-light" style="max-height: 100vh; overflow-y: auto;">
         <!-- Dashboard Tab -->
         <div id="tab-dashboard" class="admin-tab">
-            <h2 class="mb-4">Tổng Quan Kinh Doanh</h2>
-            <div class="row g-3 mb-4">
-                <div class="col-md-4 col-lg-2"><div class="card admin-card bg-primary text-white p-3"><h4><span id="total-revenue" style="font-size: 1.1rem;">0 đ</span></h4><p class="small mb-0">Doanh thu</p></div></div>
-                <div class="col-md-4 col-lg-2"><div class="card admin-card bg-danger text-white p-3"><h4><span id="total-profit" style="font-size: 1.1rem;">0 đ</span></h4><p class="small mb-0">Lợi nhuận (30%)</p></div></div>
-                <div class="col-md-4 col-lg-2"><div class="card admin-card bg-info text-white p-3"><h4><span id="weekly-revenue" style="font-size: 1.1rem;">0 đ</span></h4><p class="small mb-0">Tuần này</p></div></div>
-                <div class="col-md-4 col-lg-2"><div class="card admin-card bg-dark text-white p-3"><h4><span id="monthly-revenue" style="font-size: 1.1rem;">0 đ</span></h4><p class="small mb-0">Tháng này</p></div></div>
-                <div class="col-md-4 col-lg-2"><div class="card admin-card bg-success text-white p-3"><h4><span id="total-orders" style="font-size: 1.1rem;">0</span></h4><p class="small mb-0">Đơn hàng</p></div></div>
-                <div class="col-md-4 col-lg-2"><div class="card admin-card bg-warning text-dark p-3"><h4><span id="total-sold-products" style="font-size: 1.1rem;">0</span></h4><p class="small mb-0">Sản phẩm</p></div></div>
+            <h2 class="mb-4 fw-bold">Báo Cáo Tài Chính</h2>
+            
+            <!-- Metrics Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-6 col-lg-4">
+                    <div class="card admin-card border-0 bg-success text-white shadow-sm">
+                        <div class="card-body p-4 d-flex align-items-center">
+                            <div class="fs-1 me-3 opacity-50"><i class="fas fa-money-bill-wave"></i></div>
+                            <div>
+                                <p class="mb-0 text-uppercase small fw-bold">Tổng Doanh Thu</p>
+                                <h2 class="mb-0 fw-bold" id="total-revenue">0 đ</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="card admin-card border-0 bg-warning text-dark shadow-sm">
+                        <div class="card-body p-4 d-flex align-items-center">
+                            <div class="fs-1 me-3 opacity-50"><i class="fas fa-hand-holding-usd"></i></div>
+                            <div>
+                                <p class="mb-0 text-uppercase small fw-bold">Lợi Nhuận Dự Kiến</p>
+                                <h2 class="mb-0 fw-bold" id="total-profit">0 đ</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="card admin-card border-0 bg-primary text-white shadow-sm">
+                        <div class="card-body p-4 d-flex align-items-center">
+                            <div class="fs-1 me-3 opacity-50"><i class="fas fa-shopping-bag"></i></div>
+                            <div>
+                                <p class="mb-0 text-uppercase small fw-bold">Tổng Đơn Hàng</p>
+                                <h2 class="mb-0 fw-bold" id="total-orders">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-5">
+                <div class="col-md-6 col-lg-3">
+                    <div class="bg-white p-3 rounded shadow-sm border-start border-info border-5">
+                        <p class="text-muted small mb-1">Doanh thu Tuần</p>
+                        <h4 class="fw-bold text-info" id="weekly-revenue">0 đ</h4>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="bg-white p-3 rounded shadow-sm border-start border-dark border-5">
+                        <p class="text-muted small mb-1">Doanh thu Tháng</p>
+                        <h4 class="fw-bold text-dark" id="monthly-revenue">0 đ</h4>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="bg-white p-3 rounded shadow-sm border-start border-warning border-5">
+                        <p class="text-muted small mb-1">Sản phẩm đã bán</p>
+                        <h4 class="fw-bold text-warning" id="total-sold-products">0</h4>
+                    </div>
+                </div>
             </div>
 
             <div class="row g-4 mb-4">
@@ -156,7 +211,13 @@
 
         <!-- Orders Tab -->
         <div id="tab-orders" class="admin-tab mb-5">
-            <h3 class="mb-3">Danh Sách Đơn Hàng</h3>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3>Danh Sách Đơn Hàng</h3>
+                <div class="d-flex gap-2">
+                    <input type="text" id="admin-order-search" class="form-control form-control-sm" placeholder="Tìm theo tên/SĐT/Mã..." onkeyup="filterAdminOrders()">
+                    <button class="btn btn-sm btn-dark"><i class="fas fa-search"></i></button>
+                </div>
+            </div>
             <div class="bg-white p-3 rounded shadow-sm">
                 <table class="table table-hover align-middle">
                     <thead class="table-dark"><tr><th>Mã ĐH</th><th>Khách hàng</th><th>Chi tiết</th><th>Tổng tiền</th><th>Ngày đặt</th><th>Trạng thái</th><th>Xóa</th></tr></thead>
@@ -176,6 +237,17 @@
             </div>
         </div>
 
+        <!-- Reviews Tab -->
+        <div id="tab-reviews" class="admin-tab mb-5" style="display: none;">
+            <h3 class="mb-3">Quản Lý Phản Hồi Khách Hàng</h3>
+            <div class="bg-white p-3 rounded shadow-sm">
+                <table class="table table-hover align-middle">
+                    <thead class="table-dark"><tr><th>Khách hàng</th><th>Sản phẩm</th><th>Nội dung</th><th>Đánh giá</th><th>Phản hồi</th><th>Hành động</th></tr></thead>
+                    <tbody id="admin-reviews-table"></tbody>
+                </table>
+            </div>
+        </div>
+
         <!-- Categories Tab -->
         <div id="tab-categories" class="admin-tab mb-5" style="display: none;">
             <h3 class="mb-3">Quản Lý Danh Mục & Sản Phẩm</h3>
@@ -188,6 +260,28 @@
     </div>
 </div>
 
+<!-- Reply Review Modal -->
+<div class="modal fade" id="replyReviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Phản hồi khách hàng</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3 p-3 bg-light rounded">
+                    <small class="text-muted">Đánh giá của khách:</small>
+                    <p id="modal-review-content" class="fst-italic mb-0"></p>
+                </div>
+                <input type="hidden" id="modal-review-id">
+                <textarea class="form-control" id="modal-reply-text" rows="4" placeholder="Viết lời cảm ơn hoặc phản hồi của shop..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary w-100" onclick="submitAdminReply()">GỬI PHẢN HỒI</button>
+            </div>
+        </div>
+    </div>
+</div>
 <!-- Logout Confirmation Modal -->
 <div class="modal fade" id="logoutConfirmModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">

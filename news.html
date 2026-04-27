@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tin Tức - LUXURY SHOES</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" />
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-with-fixed-header">
+
+    <!-- Navbar (Đã thêm Tin Tức) -->
+    <nav class="navbar navbar-dark fixed-top">
+        <div class="header-top w-100">
+            <div class="container d-flex align-items-center justify-content-between">
+                <a class="navbar-brand d-flex align-items-center m-0" href="index.html">
+                    <img src="img/logo.png" onerror="this.onerror=null; this.src='img/logo.jpg'" alt="Logo">
+                    <span class="text-gold-luxury ms-2 d-none d-sm-inline">LUXURY SHOES</span>
+                </a>
+                <div class="search-wrapper flex-grow-1 mx-4 d-none d-md-block">
+                    <form action="products.html" method="GET">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" name="search" class="search-input-luxury" placeholder="Bạn đang tìm đôi giày nào?">
+                    </form>
+                </div>
+                <div class="d-flex align-items-center">
+                    <a href="cart.html" class="nav-icon-btn position-relative me-3">
+                        <i class="fas fa-shopping-cart fa-lg"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cart-count">0</span>
+                    </a>
+                    <div class="dropdown">
+                        <a href="#" class="nav-icon-btn dropdown-toggle" data-bs-toggle="dropdown"><i class="fas fa-user fa-lg"></i></a>
+                        <ul class="dropdown-menu dropdown-menu-end" id="user-menu-links"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="header-bottom w-100 d-none d-lg-block">
+            <div class="container">
+                <ul class="nav justify-content-center">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Trang Chủ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="products.html">Sản Phẩm</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="news.html">Tin Tức</a></li>
+                    <li class="nav-item"><a class="nav-link" href="index.html#intro">Giới Thiệu</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#footer">Liên Hệ</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container py-5 mt-5">
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold">TIN TỨC & XU HƯỚNG</h1>
+            <div class="title-underline mx-auto"></div>
+        </div>
+
+        <div class="row g-5">
+            <!-- Blog Posts -->
+            <div class="col-lg-8">
+                <article class="mb-5 pb-5 border-bottom">
+                    <span class="news-featured-tag">XU HƯỚNG</span>
+                    <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1200&auto=format&fit=crop" class="img-fluid rounded mb-4 shadow" alt="Sneaker 2026">
+                    <h2 class="fw-bold">Top 10 Mẫu Sneaker Làm Mưa Làm Gió Năm 2026</h2>
+                    <p class="text-muted small"><i class="far fa-calendar-alt me-1"></i> 25/04/2026 | <i class="far fa-user me-1"></i> Admin</p>
+                    <p class="lead">Khám phá những mẫu giày đang làm mưa làm gió và định hình xu hướng thời đại trong năm 2026. Năm nay đánh dấu sự trỗi dậy của các dòng chunky và vật liệu tái chế...</p>
+                    <a href="#" class="btn btn-dark">Đọc chi tiết</a>
+                </article>
+
+                <article class="mb-5 pb-5 border-bottom">
+                    <span class="news-featured-tag">KIẾN THỨC</span>
+                    <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?q=80&w=1200&auto=format&fit=crop" class="img-fluid rounded mb-4 shadow" alt="Size Guide">
+                    <h2 class="fw-bold">Cách Chọn Size Giày Chuẩn 100% Không Cần Thử</h2>
+                    <p class="text-muted small"><i class="far fa-calendar-alt me-1"></i> 20/04/2026 | <i class="far fa-user me-1"></i> Chuyên Gia</p>
+                    <p>Bí quyết đo chân và chọn size giày chính xác giúp bạn tự tin mua sắm online. Đừng để nỗi lo size số cản trở đam mê sở hữu những đôi giày Luxury...</p>
+                    <a href="#" class="btn btn-dark">Đọc chi tiết</a>
+                </article>
+
+                <article class="mb-5 pb-5 border-bottom">
+                    <span class="news-featured-tag">BẢO QUẢN</span>
+                    <img src="https://images.unsplash.com/photo-1614252369475-531eba835eb1?q=80&w=1200&auto=format&fit=crop" class="img-fluid rounded mb-4 shadow" alt="Shoe Care">
+                    <h2 class="fw-bold">5 Bước Vệ Sinh Giày Da Tại Nhà Như Chuyên Gia</h2>
+                    <p class="text-muted small"><i class="far fa-calendar-alt me-1"></i> 18/04/2026 | <i class="far fa-user me-1"></i> Luxury Care</p>
+                    <p>Giày da cao cấp cần sự chăm sóc đặc biệt để giữ được độ bóng và tuổi thọ. Chúng tôi sẽ hướng dẫn bạn quy trình 5 bước đơn giản nhưng hiệu quả cực cao...</p>
+                    <a href="#" class="btn btn-dark">Đọc chi tiết</a>
+                </article>
+
+                <article class="mb-5 pb-5 border-bottom">
+                    <span class="news-featured-tag">SỰ KIỆN</span>
+                    <img src="https://images.unsplash.com/photo-1491553895911-0055eca6402d?q=80&w=1200&auto=format&fit=crop" class="img-fluid rounded mb-4 shadow" alt="Grand Opening">
+                    <h2 class="fw-bold">Khai Trương Chi Nhánh Thứ 5 Tại ĐỒ SƠN</h2>
+                    <p class="text-muted small"><i class="far fa-calendar-alt me-1"></i> 15/04/2026 | <i class="far fa-user me-1"></i> Marketing</p>
+                    <p>Sự kiện khai trương bùng nổ tại Đồ Sơn với sự góp mặt của nhiều ngôi sao và ưu đãi giảm giá lên đến 50%. Hãy cùng nhìn lại những khoảnh khắc đáng nhớ...</p>
+                    <a href="#" class="btn btn-dark">Đọc chi tiết</a>
+                </article>
+            </div>
+
+            <!-- Sidebar -->
+            <aside class="col-lg-4">
+                <div class="shop-sidebar sticky-top" style="top: 130px;">
+                    <h5 class="filter-title">Bài viết mới nhất</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-3"><a href="#" class="text-decoration-none text-dark small fw-bold">Cách vệ sinh giày da lộn đúng cách</a></li>
+                        <li class="mb-3"><a href="#" class="text-decoration-none text-dark small fw-bold">Phối đồ với Jordan 1 Low Panda</a></li>
+                        <li class="mb-3"><a href="#" class="text-decoration-none text-dark small fw-bold">Lịch ra mắt các mẫu Nike cuối năm</a></li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <footer id="footer">
+        <div class="container">
+            <div class="row">
+                <!-- Cột 1: Logo & Mô tả -->
+                <div class="col-lg-3 col-md-6 mb-4 footer-col">
+                    <h5 class="text-gold-luxury fs-3">LUXURY SHOES</h5>
+                    <p class="small text-white">
+                        Thương hiệu giày chính hãng hàng đầu Việt Nam.<br>
+                        Chất lượng - Uy tín - Tận tâm.
+                    </p>
+                </div>
+
+                <!-- Cột 2: Liên hệ -->
+                <div class="col-lg-3 col-md-6 mb-4 footer-col">
+                    <h5>LIÊN HỆ</h5>
+                    <ul class="list-unstyled small contact-list text-start d-inline-block">
+                        <li><i class="fas fa-map-marker-alt me-2"></i> Hải Phòng</li>
+                        <li><i class="fas fa-phone me-2"></i> 0345662169</li>
+                        <li><i class="fas fa-envelope me-2"></i> kimquang24112005@gmail.com</li>
+                    </ul>
+                </div>
+
+                <!-- Cột 3: Chính sách -->
+                <div class="col-lg-3 col-md-6 mb-4 footer-col">
+                    <h5>CHÍNH SÁCH</h5>
+                    <ul class="list-unstyled small text-start d-inline-block">
+                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#returnModal">Chính sách đổi trả</a></li>
+                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#warrantyModal">Chính sách bảo hành</a></li>
+                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#privacyModal">Chính sách bảo mật</a></li>
+                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#sizeGuideModal">Hướng dẫn chọn size</a></li>
+                    </ul>
+                </div>
+
+                <!-- Cột 4: Mạng xã hội -->
+                <div class="col-lg-3 col-md-6 mb-4 footer-col">
+                    <h5>KẾT NỐI</h5>
+                    <div class="d-flex gap-3 justify-content-center">
+                        <a href="#" class="fs-4 text-white"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="fs-4 text-white"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="fs-4 text-white"><i class="fab fa-tiktok"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="border-secondary">
+            <div class="text-center small text-white">
+                &copy; 2026 Luxury Shoes. Bản quyền thuộc về nhóm 4.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="modal fade" id="logoutConfirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center p-4">
+                    <h5 class="mb-4">Bạn có muốn đăng xuất?</h5>
+                    <button type="button" class="btn btn-outline-secondary btn-logout-cancel px-4" data-bs-dismiss="modal">Không</button>
+                    <button type="button" class="btn btn-outline-secondary btn-logout-confirm px-4 ms-2" onclick="executeLogout()">Có</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals Chính sách -->
+    <!-- Modal Đổi trả -->
+    <div class="modal fade" id="returnModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Chính sách hoàn trả</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Đổi trả miễn phí trong vòng <strong>7 ngày</strong> nếu:</p>
+                    <ul>
+                        <li>Sản phẩm bị lỗi do nhà sản xuất.</li>
+                        <li>Giao sai size, sai mẫu.</li>
+                        <li>Sản phẩm chưa qua sử dụng và còn nguyên tem mác.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Bảo hành -->
+    <div class="modal fade" id="warrantyModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Chính sách bảo hành</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>Bảo hành 12 tháng</strong> cho các lỗi:</p>
+                    <ul>
+                        <li>Bong keo, sứt chỉ.</li>
+                        <li>Gãy đế, nứt da do lỗi kỹ thuật.</li>
+                    </ul>
+                    <p>Miễn phí vệ sinh giày trọn đời tại cửa hàng.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Bảo mật -->
+    <div class="modal fade" id="privacyModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Chính sách bảo mật</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Chúng tôi cam kết bảo mật tuyệt đối thông tin cá nhân của khách hàng (Số điện thoại, Địa chỉ, Email) và không chia sẻ cho bên thứ ba.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Chọn size -->
+    <div class="modal fade" id="sizeGuideModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Hướng dẫn chọn size</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>Bước 1:</strong> Đặt bàn chân lên tờ giấy trắng.</p>
+                    <p><strong>Bước 2:</strong> Đo chiều dài từ gót chân đến ngón chân dài nhất.</p>
+                    <p><strong>Bảng quy đổi size:</strong></p>
+                    <table class="table table-bordered text-center table-sm">
+                        <thead><tr><th>Size</th><th>Chiều dài chân (cm)</th></tr></thead>
+                        <tbody>
+                            <tr><td>38</td><td>23.5 - 24.0</td></tr>
+                            <tr><td>39</td><td>24.1 - 24.5</td></tr>
+                            <tr><td>40</td><td>24.6 - 25.0</td></tr>
+                            <tr><td>41</td><td>25.1 - 26.0</td></tr>
+                            <tr><td>42</td><td>26.1 - 26.5</td></tr>
+                            <tr><td>43</td><td>26.6 - 27.5</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCartCount();
+            updateAuthUI();
+        });
+    </script>
+</body>
+</html>

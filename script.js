@@ -771,11 +771,19 @@ function renderProducts(containerId, productsToRender) {
     productsToRender.forEach(product => {
         
         let priceHtml = '';
-        let badgeHtml = '';
+        let discountBadgeHtml = ''; // For discount percentage
+        let statusBadgeHtml = ''; // For NEW/SALE status
+
+        // Determine status badge
+        if (product.isNew) {
+            statusBadgeHtml = `<span class="product-status-badge new">MỚI</span>`;
+        } else if (product.isSale) { // Only show sale badge if not new
+            statusBadgeHtml = `<span class="product-status-badge sale">SALE</span>`;
+        }
         
         if (product.sale_price && product.sale_price < product.price) {
             const discountPercent = Math.round(((product.price - product.sale_price) / product.price) * 100);
-            badgeHtml = `<div class="position-absolute top-0 end-0 m-2 badge bg-danger text-white rounded-pill">-${discountPercent}%</div>`;
+            discountBadgeHtml = `<span class="discount-badge">-${discountPercent}%</span>`;
             priceHtml = `
                 <p class="card-text mb-1">
                     <span class="text-danger fw-bold">${formatPrice(product.sale_price)} VND</span>
@@ -786,15 +794,24 @@ function renderProducts(containerId, productsToRender) {
             priceHtml = `<p class="card-text text-danger fw-bold mb-1">${formatPrice(product.price)} VND</p>`;
         }
 
+        // Static 5-star rating for now, as product data doesn't include rating
+        const starRatingHtml = `
+            <div class="product-rating">
+                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+            </div>
+        `;
+
         const productCard = `
             <div class="col-6 col-md-6 col-lg-3 mb-4 fade-in-scroll"> <!-- Grid 4 cột -->
                 <div class="card h-100 position-relative">
-                    ${badgeHtml}
+                    ${statusBadgeHtml}
+                    ${discountBadgeHtml}
                     <a href="product-detail.html?id=${product.id}">
                         <img src="${product.image}" class="card-img-top" alt="${product.name}" onerror="this.onerror=null; this.src='img/logo.jpg'">
                     </a>
                     <div class="card-body d-flex flex-column">
                         <a href="product-detail.html?id=${product.id}" class="text-decoration-none"><h5 class="card-title">${product.name}</h5></a>
+                        ${starRatingHtml}
                         ${priceHtml}
                         <!-- <p class="card-text"><small class="text-muted">Đã bán: ${product.sold}</small></p> -->
                         <button class="btn-add-cart mt-auto" onclick="addToCart(${product.id})">THÊM VÀO GIỎ</button>
@@ -813,6 +830,27 @@ function renderProducts(containerId, productsToRender) {
     });
 }
 
+
+function togglePasswordVisibility(id) {
+    const input = document.getElementById(id);
+    const icon = event.target;
+    if (input.type === "password") {
+        input.type = "text";
+        icon.classList.replace("fa-eye", "fa-eye-slash");
+    } else {
+        input.type = "password";
+        icon.classList.replace("fa-eye-slash", "fa-eye");
+    }
+}
+
+function filterAdminOrders() {
+    const val = document.getElementById('admin-order-search').value.toLowerCase();
+    const rows = document.querySelectorAll('#admin-order-table tr');
+    rows.forEach(row => {
+        const text = row.innerText.toLowerCase();
+        row.style.display = text.includes(val) ? '' : 'none';
+    });
+}
 function renderProductDetail() {
     const container = document.getElementById('product-detail-container');
     if (!container) return;
@@ -935,8 +973,35 @@ function renderProductDetail() {
     checkReviewAuth();
     
     renderRelatedProducts(product);
+    // Lưu vào lịch sử đã xem
+    addToRecentlyViewed(product.id);
 }
 
+function addToRecentlyViewed(productId) {
+    let viewed = JSON.parse(localStorage.getItem('recently_viewed')) || [];
+    // Xóa nếu đã tồn tại để đẩy lên đầu
+    viewed = viewed.filter(id => id !== productId);
+    viewed.unshift(productId);
+    // Chỉ giữ tối đa 4 sản phẩm
+    localStorage.setItem('recently_viewed', JSON.stringify(viewed.slice(0, 4)));
+}
+
+function renderRecentlyViewed() {
+    const container = document.getElementById('recently-viewed-products');
+    const section = document.getElementById('recently-viewed-section');
+    if (!container) return;
+
+    const viewedIds = JSON.parse(localStorage.getItem('recently_viewed')) || [];
+    if (viewedIds.length === 0) return;
+
+    const allProducts = getProducts();
+    const viewedProducts = viewedIds.map(id => allProducts.find(p => p.id === id)).filter(p => p);
+
+    if (viewedProducts.length > 0) {
+        section.classList.remove('d-none');
+        renderProducts('recently-viewed-products', viewedProducts);
+    }
+}
 function checkReviewAuth() {
     const user = getCurrentUser();
     const authMsg = document.getElementById('auth-check-review');
@@ -982,6 +1047,7 @@ async function loadReviews(productId) {
                     userName: data.userName, 
                     rating: data.rating, 
                     comment: data.comment, 
+                    adminReply: data.adminReply || null,
                     date: new Date(data.timestamp).toLocaleDateString('vi-VN'),
                     isFake: false 
                 });
@@ -1031,15 +1097,21 @@ async function loadReviews(productId) {
         allReviews.forEach(rev => {
             const starsHtml = '<span class="ms-2 d-inline-flex align-items-center">' + '<i class="fas fa-star text-warning" style="font-size: 0.85rem; margin-right: 2px;"></i>'.repeat(rev.rating) + '<i class="far fa-star text-muted" style="font-size: 0.85rem; margin-right: 2px;"></i>'.repeat(5 - rev.rating) + '</span>';
             listHtml += `
-                <div class="review-item ${rev.isFake ? 'fake-review' : ''}">
+                <div class="review-item luxury-review-boxed">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <div class="text-dark fw-bold d-flex align-items-center">
                             <span>${rev.userName}</span> ${starsHtml}
                         </div>
                         <span class="review-meta">${rev.date}</span>
                     </div>
-                    ${rev.isFake ? '<div class="small text-success mb-2"><i class="fas fa-check-circle"></i> Đã mua hàng tại Luxury Shoes</div>' : ''}
+                    <div class="small text-success mb-2"><i class="fas fa-check-circle"></i> Đã mua hàng tại Luxury Shoes</div>
                     <p class="mb-0 mt-2">${rev.comment}</p>
+                    ${rev.adminReply ? `
+                        <div class="admin-reply-box mt-3 ms-4 p-3 bg-light border-start border-gold border-3">
+                            <div class="fw-bold mb-1"><i class="fas fa-store me-2 text-gold"></i>Luxury Shoes Phản Hồi:</div>
+                            <div class="small text-secondary">${rev.adminReply}</div>
+                        </div>
+                    ` : ''}
                 </div>
             `;
         });
@@ -1089,7 +1161,35 @@ function initSalesPop() {
 // Khởi tạo Sales Pop khi trang đã sẵn sàng
 document.addEventListener('DOMContentLoaded', () => {
     initSalesPop();
+    initGoldDust();
+    
+    // 1. Ẩn Preloader sau khi trang tải xong
+    const preloader = document.getElementById('preloader');
+    if (preloader) {
+        setTimeout(() => { preloader.style.opacity = '0'; preloader.style.visibility = 'hidden'; }, 1000);
+    }
+    // 2. Hiển thị sản phẩm đã xem tại trang chủ
+    renderRecentlyViewed();
 });
+
+function initGoldDust() {
+    const container = document.querySelector('.gold-dust-container');
+    if (!container) return;
+    
+    for (let i = 0; i < 40; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'dust-particle';
+        const size = Math.random() * 4 + 2 + 'px';
+        particle.style.width = size;
+        particle.style.height = size;
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.bottom = '-' + (Math.random() * 20) + '%';
+        particle.style.animationDuration = Math.random() * 4 + 4 + 's';
+        particle.style.animationDelay = Math.random() * 5 + 's';
+        particle.style.boxShadow = '0 0 10px #D4AF37';
+        container.appendChild(particle);
+    }
+}
 
 async function submitReview(event, productId) {
     event.preventDefault();
@@ -1099,6 +1199,11 @@ async function submitReview(event, productId) {
     const comment = document.getElementById('review-comment').value;
     const ratingEl = document.querySelector('input[name="rating"]:checked');
     const rating = ratingEl ? ratingEl.value : 5;
+
+    if (!db) {
+        alert("Hệ thống đánh giá đang được khởi tạo hoặc thiếu thư viện hỗ trợ. Vui lòng kiểm tra lại kết nối!");
+        return;
+    }
 
     try {
         await db.collection('reviews').add({
@@ -1192,11 +1297,11 @@ function renderCart() {
 
     let total = 0;
     let itemsHtml = `
-        <table class="table align-middle">
+        <table class="table align-middle cart-luxury-table">
             <thead>
                 <tr>
                     <th style="width: 40px;"><input type="checkbox" class="form-check-input" id="select-all" onchange="toggleAllCartItems(this.checked)" ${cart.every(i => i.selected) ? 'checked' : ''}></th>
-                    <th>Sản phẩm</th>
+                    <th style="min-width: 300px;">Sản phẩm</th>
                     <th>Đơn giá</th>
                     <th class="text-center" style="width: 150px;">Số lượng</th>
                     <th>Thành tiền</th>
@@ -1224,30 +1329,31 @@ function renderCart() {
                 </td>
                 <td>
                     <div class="d-flex align-items-center">
-                        <img src="${item.image}" alt="${item.name}" style="width: 60px; height: 60px; object-fit: contain; object-position: center; border-radius: 5px; margin-right: 15px;" onerror="this.onerror=null; this.src='img/logo.jpg'">
-                        <span>${item.name}</span>
+                        <img src="${item.image}" alt="${item.name}" style="width: 100px; height: 100px; object-fit: contain; border-radius: 10px; margin-right: 20px; background: #f9f9f9; padding: 5px;" onerror="this.onerror=null; this.src='img/logo.jpg'">
+                        <div class="d-flex flex-column">
+                            <span class="cart-item-title">${item.name}</span>
                         ${item.size ? `
-                            <select class="form-select form-select-sm d-inline-block w-auto ms-2 border-secondary" 
-                                    style="min-width: 80px; padding-top: 2px; padding-bottom: 2px; height: 30px;"
+                            <select class="form-select form-select-sm d-inline-block w-auto border-gold mt-1" 
                                     onchange="updateCartItemSize(${index}, this.value)">
                                 ${[38,39,40,41,42,43].map(s => `
                                     <option value="${s}" ${item.size == s ? 'selected' : ''}>Size ${s}</option>
                                 `).join('')}
                             </select>
                         ` : ''}
+                        </div>
                     </div>
                 </td>
-                <td>${formatPrice(item.price)} VND</td>
+                <td class="cart-item-price">${formatPrice(item.price)} VND</td>
                 <td class="text-center">
-                    <div class="input-group justify-content-center">
-                        <button class="btn btn-outline-secondary btn-sm" type="button" onclick="changeQuantity(${index}, -1)">-</button>
-                        <input type="text" class="form-control form-control-sm text-center" value="${item.quantity}" readonly style="max-width: 40px;">
-                        <button class="btn btn-outline-secondary btn-sm" type="button" onclick="changeQuantity(${index}, 1)">+</button>
+                    <div class="input-group justify-content-center qty-control-luxury">
+                        <button class="btn btn-link text-dark text-decoration-none px-3 fw-bold" type="button" onclick="changeQuantity(${index}, -1)">-</button>
+                        <input type="text" class="form-control border-0 bg-transparent text-center fw-bold" value="${item.quantity}" readonly style="max-width: 50px; font-size: 1.2rem;">
+                        <button class="btn btn-link text-dark text-decoration-none px-3 fw-bold" type="button" onclick="changeQuantity(${index}, 1)">+</button>
                     </div>
                 </td>
-                <td class="fw-bold">${formatPrice(subtotal)} VND</td>
+                <td class="cart-item-subtotal">${formatPrice(subtotal)} VND</td>
                 <td>
-                    <button class="btn btn-danger btn-sm" onclick="removeFromCart(${index})">Xóa</button>
+                    <button class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="removeFromCart(${index})"><i class="fas fa-trash-alt me-1"></i> Xóa</button>
                 </td>
             </tr>
         `;
@@ -1951,6 +2057,70 @@ function promptAddCategory() {
     }
 }
 
+// --- ADMIN: REVIEWS MANAGEMENT ---
+async function renderAdminReviews() {
+    const tableBody = document.getElementById('admin-reviews-table');
+    if (!tableBody || !db) return;
+    
+    const snapshot = await db.collection('reviews').orderBy('timestamp', 'desc').get();
+    let html = '';
+    
+    if (snapshot.empty) {
+        tableBody.innerHTML = '<tr><td colspan="6" class="text-center">Chưa có đánh giá nào từ Firebase.</td></tr>';
+        return;
+    }
+
+    snapshot.forEach(doc => {
+        const rev = doc.data();
+        const rid = doc.id;
+        const product = getProducts().find(p => p.id === rev.productId);
+        
+        html += `
+            <tr>
+                <td><strong>${rev.userName}</strong></td>
+                <td><small>${product ? product.name : 'SP #' + rev.productId}</small></td>
+                <td><div class="text-truncate" style="max-width: 200px;">${rev.comment}</div></td>
+                <td><span class="text-warning">${'★'.repeat(rev.rating)}</span></td>
+                <td><span class="badge bg-${rev.adminReply ? 'success' : 'secondary'}">${rev.adminReply ? 'Đã phản hồi' : 'Chưa có'}</span></td>
+                <td>
+                    <button class="btn btn-sm btn-outline-dark" onclick="openReplyModal('${rid}', '${rev.comment.replace(/'/g, "\\'")}')">
+                        <i class="fas fa-reply"></i> Phản hồi
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+    tableBody.innerHTML = html;
+}
+
+function openReplyModal(id, comment) {
+    document.getElementById('modal-review-id').value = id;
+    document.getElementById('modal-review-content').innerText = comment;
+    document.getElementById('modal-reply-text').value = '';
+    new bootstrap.Modal(document.getElementById('replyReviewModal')).show();
+}
+
+async function submitAdminReply() {
+    const id = document.getElementById('modal-review-id').value;
+    const replyText = document.getElementById('modal-reply-text').value;
+    
+    if (!replyText) {
+        alert("Vui lòng nhập nội dung phản hồi!");
+        return;
+    }
+
+    try {
+        await db.collection('reviews').doc(id).update({ adminReply: replyText });
+        showToast("Đã gửi phản hồi thành công!");
+        const modal = bootstrap.Modal.getInstance(document.getElementById('replyReviewModal'));
+        if (modal) modal.hide();
+        renderAdminReviews();
+    } catch (error) {
+        console.error("Lỗi gửi phản hồi:", error);
+        alert("Không thể gửi phản hồi: " + error.message);
+    }
+}
+
 // --- CHATBOX AI FUNCTIONS ---
 function toggleAIChat() {
     const win = document.getElementById('ai-chat-window');
@@ -1971,6 +2141,7 @@ function showTab(tabName) {
         // Làm mới dữ liệu khi chuyển sang tab cụ thể
         if (tabName === 'users') renderUsersTable();
         if (tabName === 'categories') renderCategoriesTable();
+        if (tabName === 'reviews') renderAdminReviews();
         if (tabName === 'products') renderAdminDashboard();
     }
     // Update active class in sidebar
@@ -2108,10 +2279,7 @@ function renderFlashSale(products) {
         return `
         <div class="col">
             <div class="card h-100 border-0 shadow-sm position-relative" style="transition: transform 0.3s;">
-                <div class="position-absolute top-0 end-0 bg-warning text-dark fw-bold px-2 py-1 small" 
-                     style="z-index: 5; border-bottom-left-radius: 10px; border-top-right-radius: 20px;">
-                    -${discount}%
-                </div>
+                <span class="discount-badge">-${discount}%</span>
                 <a href="product-detail.html?id=${p.id}">
                     <img src="${p.image}" class="card-img-top p-2" alt="${p.name}" style="height: 160px; object-fit: contain;" onerror="this.src='img/logo.jpg'">
                 </a>
@@ -2125,7 +2293,7 @@ function renderFlashSale(products) {
                         <div class="progress-bar-inner" style="width: ${soldPercent}%"></div>
                         <span class="progress-text">ĐÃ BÁN ${p.sold > 1000 ? (p.sold/1000).toFixed(1) + 'K' : p.sold}</span>
                     </div>
-                    <button class="btn btn-dark btn-sm w-100 py-1" style="font-size: 0.7rem;" onclick="addToCart(${p.id})">MUA NGAY</button>
+                    <button class="btn btn-dark btn-sm w-100 py-1" style="font-size: 0.7rem;" onclick="buyNow(${p.id})">MUA NGAY</button>
                 </div>
             </div>
         </div>
